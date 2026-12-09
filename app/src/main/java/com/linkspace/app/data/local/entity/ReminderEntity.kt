@@ -1,0 +1,28 @@
+package com.linkspace.app.data.local.entity
+
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import com.linkspace.app.core.util.newId
+import com.linkspace.app.core.util.nowMillis
+
+@Entity(
+    tableName = "reminders",
+    foreignKeys = [
+        ForeignKey(
+            entity = SavedItemEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["itemId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("itemId"), Index("remindAt")],
+)
+data class ReminderEntity(
+    @PrimaryKey val id: String = newId(),
+    val itemId: String,
+    val remindAt: Long,
+    val isDone: Boolean = false,
+    val createdAt: Long = nowMillis(),
+)

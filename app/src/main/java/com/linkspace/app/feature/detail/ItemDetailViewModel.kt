@@ -1,0 +1,81 @@
+package com.linkspace.app.feature.detail
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.linkspace.app.R
+import com.linkspace.app.data.repository.ItemRepository
+import com.linkspace.app.data.repository.LibraryRepository
+import com.linkspace.app.data.repository.SaveRepository
+import com.linkspace.app.domain.model.CollectionSummary
+import com.linkspace.app.domain.model.ItemDetail
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+sealed interface DetailState {
+    data object Loading : DetailState
+    data object Missing : DetailState
+    data class Ready(val detail: ItemDetail, val collections: List<CollectionSummary>, val tagNames: List<String>) : DetailState
+}
+
+@HiltViewModel
+class ItemDetailViewModel @Inject constructor(
+    handle: SavedStateHandle,
+    library: LibraryRepository,
+    private val items: ItemRepository,
+    private val saveRepository: SaveRepository,
+) : ViewModel() {
+    val id: String = checkNotNull(handle.get<String>("id"))
+
+    private val _messages = MutableSharedFlow<Int>(extraBufferCapacity = 4)
+    val messages = _messages.asSharedFlow()
+
+    val state: StateFlow<DetailState> = combine(
+        library.observeItem(id), library.observeCollections(), library.observeTagNames(),
+    ) { d, c, t -> if (d == null) DetailState.Missing else DetailState.Ready(d, c, t) }
+        .map<DetailState, DetailState> { it }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DetailState.Loading)
+
+    fun setFavorite(value: Boolean) = guarded { items.setFavorite(listOf(id), value) }
+    fun setArchived(value: Boolean) = guarded { items.setArchived(listOf(id), value) }
+    fun updateTitle(title: String) = guarded { items.updateTitle(id, title) }
+    fun updateNote(note: String) = guarded { items.updateNote(id, note) }
+    fun setCollections(ids: Set<String>) = guarded { items.setCollections(id, ids) }
+    fun updateTags(add: List<String>, remove: List<String>) = guarded {
+        if (add.isNotEmpty()) items.addTags(listOf(id), add)
+        if (remove.isNotEmpty()) items.removeTags(listOf(id), remove)
+    }
+    fun markOpened() = guarded { items.markOpened(id) }
+    fun delete(onDone: () -> Unit) = guarded {
+        items.delete(listOf(id))
+        onDone()
+    }
+
+    fun createCollection(name: String, onCreated: (String) -> Unit) {
+        viewModelScope.launch {
+            val created = runCatching { saveRepository.createCollection(name) }.getOrNull()
+            if (created != null) onCreated(created) else _messages.tryEmit(R.string.action_failed)
+        }
+    }
+
+    private fun guarded(block: suspend () -> Unit) {
+        viewModelScope.launch {
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                _messages.tryEmit(R.string.action_failed)
+            }
+        }
+    }
+}

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Window colours match the dark theme so cold start never flashes white. -->
+    <style name="Theme.LinkSpace" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/ls_window_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <!-- Save sheet floats over whatever app the user was in. -->
+    <style name="Theme.LinkSpace.Share" parent="Theme.LinkSpace">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
+</resources>

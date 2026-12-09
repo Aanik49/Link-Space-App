@@ -1,0 +1,80 @@
+package com.linkspace.app.data.repository
+
+import com.linkspace.app.data.local.dao.CollectionDao
+import com.linkspace.app.data.local.dao.ReminderDao
+import com.linkspace.app.data.local.dao.SavedItemDao
+import com.linkspace.app.data.local.dao.TagDao
+import com.linkspace.app.data.local.toDomain
+import com.linkspace.app.domain.model.CollectionRef
+import com.linkspace.app.domain.model.CollectionSummary
+import com.linkspace.app.domain.model.ItemDetail
+import com.linkspace.app.domain.model.LibraryItem
+import com.linkspace.app.domain.model.LibraryScope
+import com.linkspace.app.domain.model.ReminderInfo
+import com.linkspace.app.domain.model.SmartCounts
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/** Read side of the library. UI code goes through this, never through DAOs. */
+@Singleton
+class LibraryRepository @Inject constructor(
+    private val itemDao: SavedItemDao,
+    private val collectionDao: CollectionDao,
+    private val tagDao: TagDao,
+    private val reminderDao: ReminderDao,
+) {
+    fun observeLibrary(scope: LibraryScope): Flow<List<LibraryItem>> {
+        val items = when (scope) {
+            LibraryScope.All -> itemDao.observeAll()
+            LibraryScope.Favorites -> itemDao.observeFavorites()
+            LibraryScope.Recent -> itemDao.observeRecent(RECENT_LIMIT)
+            LibraryScope.Unorganized -> itemDao.observeUnorganized()
+            LibraryScope.Archived -> itemDao.observeArchived()
+            is LibraryScope.Collection -> collectionDao.observeItems(scope.id)
+        }
+        return combine(items, tagDao.observeLinks(), collectionDao.observeLinks()) { list, tagLinks, collectionLinks ->
+            val tagsByItem = tagLinks.groupBy({ it.itemId }, { it.name })
+            val collectionsByItem = collectionLinks.groupBy({ it.itemId }, { CollectionRef(it.collectionId, it.name) })
+            list.map { LibraryItem(it.toDomain(), tagsByItem[it.id].orEmpty().sortedBy(String::lowercase), collectionsByItem[it.id].orEmpty()) }
+        }
+    }
+
+    fun observeItem(id: String): Flow<ItemDetail?> = combine(
+        itemDao.observeById(id),
+        tagDao.observeForItem(id),
+        collectionDao.observeForItem(id),
+        reminderDao.observeForItem(id),
+    ) { item, tags, collections, reminders ->
+        item?.let {
+            ItemDetail(
+                LibraryItem(it.toDomain(), tags.map { t -> t.name }, collections.map { c -> CollectionRef(c.id, c.name) }),
+                reminders.map { r -> ReminderInfo(r.remindAt, r.isDone) },
+            )
+        }
+    }
+
+    fun observeCollections(): Flow<List<CollectionSummary>> =
+        collectionDao.observeWithCounts().map { list -> list.map { it.toDomain() } }
+
+    fun observeCollection(id: String): Flow<CollectionSummary?> =
+        observeCollections().map { list -> list.firstOrNull { it.id == id } }
+
+    fun observeTagNames(): Flow<List<String>> = tagDao.observeAll().map { list -> list.map { it.name } }
+
+    fun observeSmartCounts(): Flow<SmartCounts> = itemDao.observeCounts().map {
+        SmartCounts(
+            all = it.total,
+            favorites = it.favorites,
+            recent = minOf(it.total, RECENT_LIMIT),
+            unorganized = it.unorganized,
+            archived = it.archived,
+        )
+    }
+
+    private companion object {
+        const val RECENT_LIMIT = 50
+    }
+}

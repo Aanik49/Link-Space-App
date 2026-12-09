@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LinkSpace</string>
+    <string name="tagline">Your Personal Internet Library</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_inbox">Inbox</string>
+    <string name="nav_collections">Collections</string>
+    <string name="nav_revisit">Revisit</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_welcome_title">Welcome to LinkSpace</string>
+    <string name="onboarding_welcome_body">One calm place for everything you find online.</string>
+    <string name="onboarding_save_title">Save anything</string>
+    <string name="onboarding_save_body">Links, videos, images, PDFs and notes all live in one personal library.</string>
+    <string name="onboarding_organize_title">Organize and rediscover</string>
+    <string name="onboarding_organize_body">Group items into collections, add tags, and revisit what you forgot.</string>
+    <string name="onboarding_guest_note">No account needed. Your library stays on this device.</string>
+    <string name="onboarding_continue_guest">Continue as Guest</string>
+
+    <!-- Home -->
+    <string name="home_title">Your library</string>
+    <string name="home_empty_title">Your library starts here</string>
+    <string name="home_empty_body">Share a link, image, PDF or text to LinkSpace from any app and it will appear here.</string>
+
+    <!-- Inbox -->
+    <string name="inbox_title">Inbox</string>
+    <string name="inbox_subtitle">Everything you have saved.</string>
+    <string name="inbox_empty_title">Your inbox is empty</string>
+    <string name="inbox_empty_body">Open any app, tap Share, and choose LinkSpace to save a link, image, PDF or text. You can also tap + to add something yourself.</string>
+
+    <!-- Collections -->
+    <string name="collections_title">Collections</string>
+    <string name="collections_subtitle">Group related items together.</string>
+    <string name="collections_empty_title">No collections yet</string>
+    <string name="collections_empty_body">Collections group saved items by topic, project or mood. One item can sit in several collections.</string>
+
+    <!-- Revisit -->
+    <string name="revisit_title">Revisit</string>
+    <string name="revisit_subtitle">Rediscover what you saved and forgot.</string>
+    <string name="revisit_empty_title">Nothing to revisit yet</string>
+    <string name="revisit_empty_body">Items you have not opened in a while will resurface here.</string>
+
+    <!-- Profile -->
+    <string name="profile_title">Profile</string>
+    <string name="profile_guest_name">Guest</string>
+    <string name="profile_guest_body">Your library is stored on this device only.</string>
+    <string name="profile_section_appearance">Appearance</string>
+    <string name="profile_theme">Theme</string>
+    <string name="profile_layout">Library layout</string>
+    <string name="profile_section_about">About</string>
+    <string name="profile_version">Version %1$s</string>
+
+    <!-- Preference option labels -->
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_system">System</string>
+    <string name="view_grid">Grid</string>
+    <string name="view_list">List</string>
+
+    <!-- Generic states -->
+    <string name="state_loading">Loading</string>
+    <string name="state_error_title">Something went wrong</string>
+    <string name="state_error_body">Your library could not be loaded.</string>
+    <string name="action_retry">Try again</string>
+    <string name="action_clear_search">Clear search</string>
+    <string name="search_placeholder">Search your library</string>
+    
+    <!-- Share / save sheet -->
+    <string name="share_title">Save to LinkSpace</string>
+    <string name="share_close">Close</string>
+    <string name="share_field_title">Title</string>
+    <string name="share_field_note">Note</string>
+    <string name="share_field_note_optional">Add a personal note (optional)</string>
+    <string name="share_field_note_text">Text to save</string>
+    <string name="share_fetching">Getting page details</string>
+    <string name="share_offline">Can\u2019t reach the page now. Details will load later.</string>
+    <string name="share_files_count">%1$d files</string>
+    <string name="share_files_skipped">%1$d couldn\u2019t be used and will be skipped.</string>
+    <string name="share_section_save_to">Save to</string>
+    <string name="share_inbox">Inbox</string>
+    <string name="share_new_collection">New</string>
+    <string name="share_new_collection_hint">Collection name</string>
+    <string name="share_new_collection_add">Add</string>
+    <string name="share_new_collection_cancel">Cancel</string>
+    <string name="share_section_tags">Tags</string>
+    <string name="share_tag_hint">Add a tag</string>
+    <string name="share_tag_remove">Remove tag %1$s</string>
+    <string name="share_favorite">Favorite</string>
+    <string name="share_save">Save</string>
+    <string name="share_saving">Saving</string>
+    <string name="share_update_existing">Update existing</string>
+    <string name="share_open_existing">Open</string>
+    <string name="share_save_separate">Save as a separate copy</string>
+    <string name="share_duplicate_title">Already in your library</string>
+    <string name="share_duplicate_body">You saved this on %1$s. Update it with your choices below, or open it.</string>
+    <string name="share_saved_one">Saved to Inbox</string>
+    <string name="share_saved_collection">Saved to %1$s</string>
+    <string name="share_saved_collections">Saved to %1$d collections</string>
+    <string name="share_saved_many">Saved %1$d items</string>
+    <string name="share_saved_updated">Updated your saved item</string>
+    <string name="share_saved_skipped">%1$d skipped because they couldn\u2019t be read.</string>
+    <string name="share_error_nothing">Nothing here can be saved. LinkSpace saves links, text, images and PDFs.</string>
+    <string name="share_error_files">The file couldn\u2019t be read, so nothing was saved.</string>
+    <string name="share_error_save">Saving failed. Nothing was lost; try again.</string>
+    <string name="share_close_action">Close</string>
+
+    <!-- Library -->
+    <string name="item_open_failed">No app can open this item.</string>
+    <string name="item_favorite">Favorite</string>
+    <string name="item_type_link">Link</string>
+    <string name="item_type_article">Article</string>
+    <string name="item_type_youtube">YouTube</string>
+    <string name="item_type_social">Social</string>
+    <string name="item_type_image">Image</string>
+    <string name="item_type_pdf">PDF</string>
+    <string name="item_type_file">File</string>
+    <string name="item_type_note">Note</string>
+    <string name="item_details_pending">Details loading</string>
+    <string name="collection_items">%1$d items</string>
+
+    <!-- Library browser -->
+    <string name="back">Back</string>
+    <string name="library_search">Search</string>
+    <string name="library_search_close">Close search</string>
+    <string name="library_view_grid">Switch to grid</string>
+    <string name="library_view_list">Switch to list</string>
+    <string name="library_sort">Sort</string>
+    <string name="filter_all">All</string>
+    <string name="filter_links">Links</string>
+    <string name="filter_videos">Videos</string>
+    <string name="filter_images">Images</string>
+    <string name="filter_articles">Articles</string>
+    <string name="filter_pdfs">PDFs</string>
+    <string name="filter_notes">Notes</string>
+    <string name="sort_recently_saved">Recently saved</string>
+    <string name="sort_oldest">Oldest first</string>
+    <string name="sort_alphabetical">Alphabetical</string>
+    <string name="sort_recently_opened">Recently opened</string>
+    <string name="sort_recently_modified">Recently modified</string>
+    <string name="scope_all">All Items</string>
+    <string name="scope_favorites">Favorites</string>
+    <string name="scope_recent">Recently Added</string>
+    <string name="scope_unorganized">Unorganized</string>
+    <string name="scope_archived">Archived</string>
+    <string name="scope_all_subtitle">Everything that is not archived.</string>
+    <string name="scope_favorites_subtitle">Items you starred.</string>
+    <string name="scope_recent_subtitle">Your 50 newest items.</string>
+    <string name="scope_unorganized_subtitle">Items that are in no collection.</string>
+    <string name="scope_archived_subtitle">Hidden from the rest of your library.</string>
+    <string name="items_count">%1$d items</string>
+    <string name="item_count_one">1 item</string>
+    <string name="saved_on">Saved %1$s</string>
+    <string name="in_collections">%1$d collections</string>
+    <string name="in_one_collection">In %1$s</string>
+
+    <!-- Selection -->
+    <string name="selection_count">%1$d selected</string>
+    <string name="selection_close">Clear selection</string>
+    <string name="selection_all">Select all</string>
+    <string name="action_favorite">Add to favorites</string>
+    <string name="action_unfavorite">Remove from favorites</string>
+    <string name="action_archive">Archive</string>
+    <string name="action_unarchive">Unarchive</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_add_to_collection">Add to collection</string>
+    <string name="action_manage_tags">Manage tags</string>
+    <string name="action_remove_from_collection">Remove from this collection</string>
+    <string name="action_more">More options</string>
+    <string name="action_open">Open</string>
+    <string name="action_details">View details</string>
+    <string name="select_item">Select %1$s</string>
+    <string name="selected_item">%1$s, selected</string>
+
+    <!-- Dialogs -->
+    <string name="delete_items_title">Delete permanently?</string>
+    <string name="delete_one_body">This removes the item from LinkSpace, including any file LinkSpace copied for it. The original website or file is not affected.</string>
+    <string name="delete_many_body">This removes %1$d items from LinkSpace, including any files LinkSpace copied for them. Original websites and files are not affected.</string>
+    <string name="delete_confirm">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="done">Done</string>
+    <string name="save">Save</string>
+    <string name="apply">Apply</string>
+    <string name="add_to_collection_title">Add to collection</string>
+    <string name="change_collections_title">Collections</string>
+    <string name="manage_tags_title">Tags</string>
+    <string name="no_collections_to_pick">You have no collections yet. Create one below.</string>
+
+    <!-- Empty states -->
+    <string name="empty_favorites_title">No favorites yet</string>
+    <string name="empty_favorites_body">Star an item and it shows up here. Items come in through Android Share: open any app, tap Share, then choose LinkSpace.</string>
+    <string name="empty_archived_title">Nothing archived</string>
+    <string name="empty_archived_body">Archive items you want out of the way without deleting them.</string>
+    <string name="empty_unorganized_title">Everything is organized</string>
+    <string name="empty_unorganized_body">Items that are in no collection appear here.</string>
+    <string name="empty_recent_title">Nothing saved yet</string>
+    <string name="empty_recent_body">Open any app, tap Share, and choose LinkSpace to save your first item.</string>
+    <string name="empty_collection_title">This collection is empty</string>
+    <string name="empty_collection_body">Add items from your Inbox with Add to collection, or choose this collection when you save from Android Share.</string>
+    <string name="empty_search_title">No results</string>
+    <string name="empty_search_body">Nothing matches your search and filter. Try different words or another filter.</string>
+    <string name="empty_filter_title">No items of this type</string>
+    <string name="empty_filter_body">Try another filter.</string>
+
+    <!-- Collections -->
+    <string name="collections_smart">Smart collections</string>
+    <string name="collections_yours">Your collections</string>
+    <string name="collection_new">New collection</string>
+    <string name="collection_edit">Edit collection</string>
+    <string name="collection_delete">Delete collection</string>
+    <string name="collection_name">Name</string>
+    <string name="collection_description">Description (optional)</string>
+    <string name="collection_icon">Icon</string>
+    <string name="collection_color">Color</string>
+    <string name="collection_cover">Cover image</string>
+    <string name="collection_cover_choose">Choose image</string>
+    <string name="collection_cover_change">Change image</string>
+    <string name="collection_cover_remove">Remove image</string>
+    <string name="collection_cover_failed">That image could not be used.</string>
+    <string name="collection_name_taken">You already have a collection with this name.</string>
+    <string name="collection_name_invalid">Enter a name.</string>
+    <string name="collection_delete_title">Delete collection?</string>
+    <string name="collection_delete_body">The collection is removed. The items in it stay in your library.</string>
+    <string name="collection_save_failed">Could not save the collection.</string>
+    <string name="collection_missing">This collection no longer exists.</string>
+    <string name="color_default">Default color</string>
+    <string name="color_option">Color %1$s</string>
+    <string name="icon_option">Icon %1$s</string>
+
+    <!-- Item details -->
+    <string name="detail_title">Details</string>
+    <string name="detail_url">Original link</string>
+    <string name="detail_copy_url">Copy link</string>
+    <string name="detail_url_copied">Link copied</string>
+    <string name="detail_share">Share</string>
+    <string name="detail_open_link">Open original link</string>
+    <string name="detail_open_file">Open file</string>
+    <string name="detail_edit_title">Edit title</string>
+    <string name="detail_edit_note">Edit note</string>
+    <string name="detail_note">Note</string>
+    <string name="detail_note_empty">No note yet.</string>
+    <string name="detail_saved">Saved</string>
+    <string name="detail_last_opened">Last opened</string>
+    <string name="detail_never_opened">Never opened in LinkSpace</string>
+    <string name="detail_collections">Collections</string>
+    <string name="detail_collections_none">Not in any collection</string>
+    <string name="detail_tags">Tags</string>
+    <string name="detail_tags_none">No tags</string>
+    <string name="detail_change">Change</string>
+    <string name="detail_reminder">Reminder</string>
+    <string name="detail_reminder_none">No reminder set</string>
+    <string name="detail_reminder_at">Reminder on %1$s</string>
+    <string name="detail_reminder_done">Reminder done (%1$s)</string>
+    <string name="detail_archived_badge">Archived</string>
+    <string name="detail_link_notice">LinkSpace saves the link and the details it found, not the web page itself. If the site goes offline, this record stays on your device.</string>
+    <string name="detail_file_notice">This file is stored on your device.</string>
+    <string name="detail_missing">This item no longer exists.</string>
+    <string name="detail_title_label">Title</string>
+    <string name="detail_note_label">Note</string>
+
+    <!-- Add manually -->
+    <string name="add_title">Add to LinkSpace</string>
+    <string name="add_mode_link">Link</string>
+    <string name="add_mode_note">Note</string>
+    <string name="add_mode_file">File</string>
+    <string name="add_open">Add item</string>
+    <string name="add_url">Link (URL)</string>
+    <string name="add_url_invalid">Enter a valid web address, such as https://example.com</string>
+    <string name="add_title_optional">Title (optional)</string>
+    <string name="add_description_optional">Description (optional)</string>
+    <string name="add_note_title">Title</string>
+    <string name="add_note_content">Write your note</string>
+    <string name="add_file_choose">Choose PDFs or images</string>
+    <string name="add_file_change">Choose different files</string>
+    <string name="add_file_hint">Pick PDFs or images from your device. LinkSpace saves a private copy.</string>
+    <string name="add_file_selected">%1$d files selected</string>
+    <string name="add_file_skipped">%1$d could not be used and were skipped.</string>
+    <string name="add_duplicate_title">Already saved</string>
+    <string name="add_duplicate_body">This link is already in your library as \u201c%1$s\u201d.</string>
+    <string name="add_duplicate_view">View it</string>
+    <string name="add_duplicate_anyway">Save anyway</string>
+    <string name="add_saved">Saved</string>
+    <string name="add_failed">Saving failed. Nothing was lost; try again.</string>
+    <string name="add_files_unreadable">None of the files could be read.</string>
+    <string name="add_save">Save</string>
+    <string name="add_saving">Saving</string>
+    <string name="action_failed">Something went wrong. Please try again.</string>
+    <string name="add_note_empty">Write something in the note first.</string>
+    <string name="add_files_none">Choose at least one file.</string>
+</resources>
