@@ -26,6 +26,11 @@ class LibraryRepository @Inject constructor(
     private val tagDao: TagDao,
     private val reminderDao: ReminderDao,
 ) {
+    // Last copy of every item a list showed. Lets a detail page draw on its first frame, before its own query returns.
+    private val seen = java.util.concurrent.ConcurrentHashMap<String, LibraryItem>()
+
+    fun peek(id: String): LibraryItem? = seen[id]
+
     fun observeLibrary(scope: LibraryScope): Flow<List<LibraryItem>> {
         val items = when (scope) {
             LibraryScope.All -> itemDao.observeAll()
@@ -39,6 +44,7 @@ class LibraryRepository @Inject constructor(
             val tagsByItem = tagLinks.groupBy({ it.itemId }, { it.name })
             val collectionsByItem = collectionLinks.groupBy({ it.itemId }, { CollectionRef(it.collectionId, it.name) })
             list.map { LibraryItem(it.toDomain(), tagsByItem[it.id].orEmpty().sortedBy(String::lowercase), collectionsByItem[it.id].orEmpty()) }
+                .onEach { seen[it.item.id] = it }
         }
     }
 

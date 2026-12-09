@@ -60,7 +60,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.linkspace.app.R
 import com.linkspace.app.core.designsystem.components.LsEmptyState
-import com.linkspace.app.core.designsystem.components.LsLoadingState
 import com.linkspace.app.core.designsystem.components.LsPrimaryButton
 import com.linkspace.app.core.designsystem.components.LsSecondaryButton
 import com.linkspace.app.core.designsystem.components.lsFieldColors
@@ -97,7 +96,7 @@ fun ItemDetailScreen(
     }
 
     when (val s = state) {
-        DetailState.Loading -> LsLoadingState(modifier)
+        DetailState.Loading -> Column(modifier.fillMaxSize()) { BackRow(onBack) }
         DetailState.Missing -> Column(modifier.fillMaxSize()) {
             BackRow(onBack)
             LsEmptyState(Icons.Outlined.Archive, stringResource(R.string.detail_missing), "")

@@ -16,7 +16,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -39,11 +38,17 @@ class ItemDetailViewModel @Inject constructor(
     private val _messages = MutableSharedFlow<Int>(extraBufferCapacity = 4)
     val messages = _messages.asSharedFlow()
 
-    val state: StateFlow<DetailState> = combine(
-        library.observeItem(id), library.observeCollections(), library.observeTagNames(),
-    ) { d, c, t -> if (d == null) DetailState.Missing else DetailState.Ready(d, c, t) }
-        .map<DetailState, DetailState> { it }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DetailState.Loading)
+    // The pickers need these lists only when opened, so the page must not wait for them.
+    private val collections = library.observeCollections().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    private val tagNames = library.observeTagNames().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    val state: StateFlow<DetailState> = combine(library.observeItem(id), collections, tagNames) { d, c, t ->
+        if (d == null) DetailState.Missing else DetailState.Ready(d, c, t)
+    }.stateIn(
+        viewModelScope,
+        SharingStarted.Eagerly,
+        library.peek(id)?.let { DetailState.Ready(ItemDetail(it, emptyList()), emptyList(), emptyList()) } ?: DetailState.Loading,
+    )
 
     fun setFavorite(value: Boolean) = guarded { items.setFavorite(listOf(id), value) }
     fun setArchived(value: Boolean) = guarded { items.setArchived(listOf(id), value) }

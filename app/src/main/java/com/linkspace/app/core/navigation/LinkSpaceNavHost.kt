@@ -1,6 +1,22 @@
 package com.linkspace.app.core.navigation
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.navigation.NavBackStackEntry
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -55,6 +71,13 @@ fun LinkSpaceNavHost(startRoute: String, modifier: Modifier = Modifier) {
     var adding by rememberSaveable { mutableStateOf(false) }
     var addKey by rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
     val openItem: (String) -> Unit = { navController.navigate(Routes.item(it)) }
+    // Fixed height of the tab bar, so tab screens keep one bottom padding whether or not the bar is showing.
+    val tabBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 80.dp
+    val tabModifier = Modifier.background(MaterialTheme.colorScheme.background).padding(bottom = tabBottom)
+    val pushIn: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition =
+        { EnterTransition.None }
+    val pushOut: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition =
+        { ExitTransition.None }
 
     Scaffold(
         modifier = modifier,
@@ -103,25 +126,39 @@ fun LinkSpaceNavHost(startRoute: String, modifier: Modifier = Modifier) {
         NavHost(
             navController = navController,
             startDestination = startRoute,
-            modifier = Modifier.padding(innerPadding),
+            // Only the top inset: the bar appears and vanishes mid-transition, and re-padding then makes the lists re-layout (the lag).
+            modifier = Modifier.padding(top = innerPadding.calculateTopPadding()),
+            // The old screen stays put underneath. Only the new or leaving one animates, and it is opaque, so nothing ghosts.
+            enterTransition = { fadeIn(tween(150)) },
+            exitTransition = { ExitTransition.None },
+            popEnterTransition = { EnterTransition.None },
+            popExitTransition = { ExitTransition.None },
         ) {
             composable(Routes.ONBOARDING) {
-                OnboardingScreen(
-                    onFinished = {
-                        navController.navigate(TopLevelDestination.HOME.route) {
-                            popUpTo(Routes.ONBOARDING) { inclusive = true }
-                        }
-                    },
-                )
+                Box(Modifier.navigationBarsPadding()) {
+                    OnboardingScreen(
+                        onFinished = {
+                            navController.navigate(TopLevelDestination.HOME.route) {
+                                popUpTo(Routes.ONBOARDING) { inclusive = true }
+                            }
+                        },
+                    )
+                }
             }
-            composable(TopLevelDestination.HOME.route) { HomeScreen(onOpenItem = openItem) }
-            composable(TopLevelDestination.INBOX.route) { InboxScreen(onOpenItem = openItem) }
+            composable(TopLevelDestination.HOME.route) { Box(tabModifier) { HomeScreen(onOpenItem = openItem) } }
+            composable(TopLevelDestination.INBOX.route) { Box(tabModifier) { InboxScreen(onOpenItem = openItem) } }
             composable(TopLevelDestination.COLLECTIONS.route) {
-                CollectionsScreen(onOpenScope = { navController.navigate(Routes.browse(it)) })
+                Box(tabModifier) { CollectionsScreen(onOpenScope = { navController.navigate(Routes.browse(it)) }) }
             }
-            composable(Routes.BROWSE, arguments = listOf(navArgument("scope") { type = NavType.StringType })) { entry ->
+            composable(
+                Routes.BROWSE,
+                arguments = listOf(navArgument("scope") { type = NavType.StringType }),
+                enterTransition = pushIn,
+                popExitTransition = pushOut,
+            ) { entry ->
                 val scope = LibraryScope.fromKey(entry.arguments?.getString("scope"))
                 BrowserScreen(
+                    modifier = Modifier.background(MaterialTheme.colorScheme.background).navigationBarsPadding(),
                     title = if (scope is LibraryScope.Collection) "" else stringResource(titleFor(scope)),
                     subtitle = null,
                     onOpenItem = openItem,
@@ -129,11 +166,16 @@ fun LinkSpaceNavHost(startRoute: String, modifier: Modifier = Modifier) {
                     onBack = { navController.popBackStack() },
                 )
             }
-            composable(Routes.ITEM, arguments = listOf(navArgument("id") { type = NavType.StringType })) {
-                ItemDetailScreen(onBack = { navController.popBackStack() })
+            composable(
+                Routes.ITEM,
+                arguments = listOf(navArgument("id") { type = NavType.StringType }),
+                enterTransition = pushIn,
+                popExitTransition = pushOut,
+            ) {
+                ItemDetailScreen(onBack = { navController.popBackStack() }, modifier = Modifier.background(MaterialTheme.colorScheme.background).navigationBarsPadding())
             }
-            composable(TopLevelDestination.REVISIT.route) { RevisitScreen() }
-            composable(TopLevelDestination.PROFILE.route) { ProfileScreen() }
+            composable(TopLevelDestination.REVISIT.route) { Box(tabModifier) { RevisitScreen() } }
+            composable(TopLevelDestination.PROFILE.route) { Box(tabModifier) { ProfileScreen() } }
         }
     }
 
