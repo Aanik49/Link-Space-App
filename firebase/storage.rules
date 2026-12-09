@@ -1,0 +1,31 @@
+rules_version = '2';
+
+// Files live under users/{uid}. Only that signed-in user can read, write or delete them.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function owner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    match /users/{uid}/items/{itemId}/{file} {
+      allow read, delete: if owner(uid);
+      allow create, update: if owner(uid)
+        && request.resource.size < 25 * 1024 * 1024
+        && (request.resource.contentType == 'application/pdf' || request.resource.contentType.matches('image/.*'))
+        && file.matches('(attachment|thumbnail)\\.[A-Za-z0-9]{1,8}');
+    }
+
+    match /users/{uid}/avatars/{file} {
+      allow read, delete: if owner(uid);
+      allow create, update: if owner(uid)
+        && request.resource.size < 2 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*')
+        && file == 'profile.jpg';
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

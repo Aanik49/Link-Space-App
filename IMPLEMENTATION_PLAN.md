@@ -69,10 +69,19 @@ Not in Milestone 2: item detail screen, editing, delete, search, in-app "add" bu
 - Database v4: `reminders.notifiedAt`, indexes on `updatedAt`, `domain`, `type`, `isArchived` (migration 3 to 4, data kept).
 - Not in Milestone 4: recent searches (privacy), full-text index, import and export, Browser screen paging.
 
-### Milestone 5: Portability
+### Milestone 5: Optional Firebase backup and sync (built; cloud side not verified, see test status)
+- Guest stays the default. Google sign-in (Credential Manager), Firebase Auth, Firestore, Storage, App Check and opt-in Crashlytics are in the code. They switch on only when `app/google-services.json` exists; without it the build is local-only and the Profile card says so. Setup steps: `FIREBASE_SETUP.md`.
+- Profile: guest status, Connect Google account, account info, sync status (syncing, offline with waiting count, failed count, last sync), Sync now, Sign out, Delete account and cloud data (confirm, sign in again, deletes Firestore, Storage and the Firebase account; the library on the device stays), crash-report switch.
+- Sync: Room stays the source of truth. Database triggers fill an outbox, WorkManager pushes and pulls with a network constraint and exponential backoff, a server-time cursor means only changes are read. On the free Firebase plan (current) only links, articles, videos, social posts and notes sync; images, PDFs and files stay on the device (`CloudConfig.fileSync = false`). With file sync on, PDFs and images up to 25 MB sync as files.
+- Guest to Google: empty cloud means upload, existing cloud means a merge decision first (nothing is overwritten or deleted). Merge dedupes by normalized link and collection name. Interrupted runs resume. Verified before marked done.
+- Conflicts: whole-record newest `updatedAt` wins; a deletion is final; documented in `ARCHITECTURE.md`.
+- Rules: `firebase/firestore.rules`, `firebase/storage.rules`.
+- Database v5. Not in Milestone 5: synced preferences (`settings/preferences`), avatar upload, collection cover sync, realtime listeners, a local "delete this device's library" option, thumbnail upload (web thumbnails are links).
+
+### Milestone 6: Portability
 Import and export.
 
-### Milestone 6 (optional, later)
+### Milestone 7 (optional, later)
 Google sign-in and cloud sync, using the `sync_operations` outbox table.
 
 ## Test status
@@ -81,6 +90,12 @@ Google sign-in and cloud sync, using the `sync_operations` outbox table.
 - A device test run uninstalls the app and wipes its data. Back up first (see `ARCHITECTURE.md`, Device tests) or use an emulator.
 - Checked by hand on a phone: v3 to v4 upgrade over real data (app starts, data kept, search icon shown); v2 to v3 upgrade over real data, Home, Inbox, Collections, a collection page, item details, the Add sheet.
 - Not checked by hand: the Search, Revisit and Settings screens on the phone, the real Android 13 permission dialog, a real notification arriving, reboot rescheduling. Also not checked by hand: PDF import through the Add sheet, collection cover picking, bulk selection actions, grid/list preference across restart. They are covered only by the manual steps in the milestone report.
+
+## Milestone 5 test status
+- JVM: `ConflictPolicyTest` passes.
+- Device (fake in-memory cloud, two simulated devices, real Room): 18 `SyncTest` cases pass: guest queues nothing; initial upload keeps ids, tags, collections and memberships; restore on a second device; nothing is echoed back; offline edit waits then syncs; newest edit wins; deletion propagates and an old device cannot restore an item; delete queued offline is not undone by a pull; merge dedupes links and collections and keeps local records; interrupted upload resumes without duplicates; failed uploads retry; PDF upload and restore; oversize file stays local; reminders sync; sign-out keeps the library; v4 to v5 migration checked on real phone data.
+- Verified on a real phone with real Firebase (free plan): Google sign-in, first upload (5 text items in Firestore under `users/{uid}`), "up to date" status. Firestore rules published by hand in the console. Storage not enabled (needs Blaze).
+- NOT verified: restore on a second device, Storage, App Check enforcement, Crashlytics, account deletion; earlier note: anything against real Firebase (Google sign-in, Firestore and Storage calls, App Check, Crashlytics, account deletion), because no `google-services.json` exists. The Firebase classes compile but have never run. The Firestore rules were written and have a test file (`firebase/rules-tests`) but were not run: the emulator needs a download that was not allowed here. Restore on a real second device is untested.
 
 ## Known limits
 - Global Search uses SQL `LIKE '%word%'`, which cannot use an index, so it scans the filtered rows. Fine for tens of thousands of items. There is no full-text index. The Browser screen (Inbox, collections) still searches in memory.

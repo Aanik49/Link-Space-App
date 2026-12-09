@@ -158,7 +158,7 @@ fun LibraryItemCard(
             if (grid) {
                 Column(Modifier.padding(Spacing.md)) {
                     Box {
-                        Thumbnail(entry, Modifier.fillMaxWidth().aspectRatio(16f / 10f))
+                        Thumbnail(entry, Modifier.fillMaxWidth().aspectRatio(16f / 9f))
                         if (selecting) SelectionMark(selected, Modifier.align(Alignment.TopStart).padding(Spacing.xs))
                     }
                     CardText(entry, Modifier.padding(top = Spacing.sm).fillMaxWidth(), showBody = false)

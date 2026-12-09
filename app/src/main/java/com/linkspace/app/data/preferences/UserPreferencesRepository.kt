@@ -32,6 +32,7 @@ class UserPreferencesRepository @Inject constructor(
                     ?: UserPreferences.DEFAULT_FORGOTTEN_DAYS,
                 notificationsEnabled = prefs[NOTIFICATIONS] ?: true,
                 dailyNudge = prefs[DAILY_NUDGE] ?: false,
+                crashReports = prefs[CRASH_REPORTS] ?: false,
                 weeklyRecap = prefs[WEEKLY_RECAP] ?: false,
                 reminderMinute = (prefs[REMINDER_MINUTE] ?: (9 * 60)).coerceIn(0, MINUTES_PER_DAY - 1),
                 quietHoursEnabled = prefs[QUIET_ENABLED] ?: false,
@@ -49,6 +50,7 @@ class UserPreferencesRepository @Inject constructor(
     }
 
     suspend fun setNotificationsEnabled(enabled: Boolean) = dataStore.edit { it[NOTIFICATIONS] = enabled }
+    suspend fun setCrashReports(enabled: Boolean) = dataStore.edit { it[CRASH_REPORTS] = enabled }
     suspend fun setDailyNudge(enabled: Boolean) = dataStore.edit { it[DAILY_NUDGE] = enabled }
     suspend fun setWeeklyRecap(enabled: Boolean) = dataStore.edit { it[WEEKLY_RECAP] = enabled }
     suspend fun setReminderMinute(minute: Int) = dataStore.edit { it[REMINDER_MINUTE] = minute.coerceIn(0, MINUTES_PER_DAY - 1) }
@@ -69,6 +71,7 @@ class UserPreferencesRepository @Inject constructor(
         val FORGOTTEN_DAYS = intPreferencesKey("forgotten_days")
         val NOTIFICATIONS = booleanPreferencesKey("notifications_enabled")
         val DAILY_NUDGE = booleanPreferencesKey("daily_nudge")
+        val CRASH_REPORTS = booleanPreferencesKey("crash_reports")
         val WEEKLY_RECAP = booleanPreferencesKey("weekly_recap")
         val REMINDER_MINUTE = intPreferencesKey("reminder_minute")
         val QUIET_ENABLED = booleanPreferencesKey("quiet_enabled")

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">LinkSpace</string>
+    <string name="app_name">Link Space</string>
     <string name="tagline">Your Personal Internet Library</string>
 
     <!-- Navigation -->
@@ -11,7 +11,7 @@
     <string name="nav_profile">Profile</string>
 
     <!-- Onboarding -->
-    <string name="onboarding_welcome_title">Welcome to LinkSpace</string>
+    <string name="onboarding_welcome_title">Welcome to Link Space</string>
     <string name="onboarding_welcome_body">One calm place for everything you find online.</string>
     <string name="onboarding_save_title">Save anything</string>
     <string name="onboarding_save_body">Links, videos, images, PDFs and notes all live in one personal library.</string>
@@ -23,13 +23,13 @@
     <!-- Home -->
     <string name="home_title">Your library</string>
     <string name="home_empty_title">Your library starts here</string>
-    <string name="home_empty_body">Share a link, image, PDF or text to LinkSpace from any app and it will appear here.</string>
+    <string name="home_empty_body">Share a link, image, PDF or text to Link Space from any app and it will appear here.</string>
 
     <!-- Inbox -->
     <string name="inbox_title">Inbox</string>
     <string name="inbox_subtitle">Everything you have saved.</string>
     <string name="inbox_empty_title">Your inbox is empty</string>
-    <string name="inbox_empty_body">Open any app, tap Share, and choose LinkSpace to save a link, image, PDF or text. You can also tap + to add something yourself.</string>
+    <string name="inbox_empty_body">Open any app, tap Share, and choose Link Space to save a link, image, PDF or text. You can also tap + to add something yourself.</string>
 
     <!-- Collections -->
     <string name="collections_title">Collections</string>
@@ -69,7 +69,7 @@
     <string name="search_placeholder">Search your library</string>
     
     <!-- Share / save sheet -->
-    <string name="share_title">Save to LinkSpace</string>
+    <string name="share_title">Save to Link Space</string>
     <string name="share_close">Close</string>
     <string name="share_field_title">Title</string>
     <string name="share_field_note">Note</string>
@@ -102,7 +102,7 @@
     <string name="share_saved_many">Saved %1$d items</string>
     <string name="share_saved_updated">Updated your saved item</string>
     <string name="share_saved_skipped">%1$d skipped because they couldn\u2019t be read.</string>
-    <string name="share_error_nothing">Nothing here can be saved. LinkSpace saves links, text, images and PDFs.</string>
+    <string name="share_error_nothing">Nothing here can be saved. Link Space saves links, text, images and PDFs.</string>
     <string name="share_error_files">The file couldn\u2019t be read, so nothing was saved.</string>
     <string name="share_error_save">Saving failed. Nothing was lost; try again.</string>
     <string name="share_close_action">Close</string>
@@ -176,8 +176,8 @@
 
     <!-- Dialogs -->
     <string name="delete_items_title">Delete permanently?</string>
-    <string name="delete_one_body">This removes the item from LinkSpace, including any file LinkSpace copied for it. The original website or file is not affected.</string>
-    <string name="delete_many_body">This removes %1$d items from LinkSpace, including any files LinkSpace copied for them. Original websites and files are not affected.</string>
+    <string name="delete_one_body">This removes the item from Link Space, including any file Link Space copied for it. The original website or file is not affected.</string>
+    <string name="delete_many_body">This removes %1$d items from Link Space, including any files Link Space copied for them. Original websites and files are not affected.</string>
     <string name="delete_confirm">Delete</string>
     <string name="cancel">Cancel</string>
     <string name="done">Done</string>
@@ -190,13 +190,13 @@
 
     <!-- Empty states -->
     <string name="empty_favorites_title">No favorites yet</string>
-    <string name="empty_favorites_body">Star an item and it shows up here. Items come in through Android Share: open any app, tap Share, then choose LinkSpace.</string>
+    <string name="empty_favorites_body">Star an item and it shows up here. Items come in through Android Share: open any app, tap Share, then choose Link Space.</string>
     <string name="empty_archived_title">Nothing archived</string>
     <string name="empty_archived_body">Archive items you want out of the way without deleting them.</string>
     <string name="empty_unorganized_title">Everything is organized</string>
     <string name="empty_unorganized_body">Items that are in no collection appear here.</string>
     <string name="empty_recent_title">Nothing saved yet</string>
-    <string name="empty_recent_body">Open any app, tap Share, and choose LinkSpace to save your first item.</string>
+    <string name="empty_recent_body">Open any app, tap Share, and choose Link Space to save your first item.</string>
     <string name="empty_collection_title">This collection is empty</string>
     <string name="empty_collection_body">Add items from your Inbox with Add to collection, or choose this collection when you save from Android Share.</string>
     <string name="empty_search_title">No results</string>
@@ -243,7 +243,7 @@
     <string name="detail_note_empty">No note yet.</string>
     <string name="detail_saved">Saved</string>
     <string name="detail_last_opened">Last opened</string>
-    <string name="detail_never_opened">Never opened in LinkSpace</string>
+    <string name="detail_never_opened">Never opened in Link Space</string>
     <string name="detail_collections">Collections</string>
     <string name="detail_collections_none">Not in any collection</string>
     <string name="detail_tags">Tags</string>
@@ -254,14 +254,14 @@
     <string name="detail_reminder_at">Reminder on %1$s</string>
     <string name="detail_reminder_done">Reminder done (%1$s)</string>
     <string name="detail_archived_badge">Archived</string>
-    <string name="detail_link_notice">LinkSpace saves the link and the details it found, not the web page itself. If the site goes offline, this record stays on your device.</string>
+    <string name="detail_link_notice">Link Space saves the link and the details it found, not the web page itself. If the site goes offline, this record stays on your device.</string>
     <string name="detail_file_notice">This file is stored on your device.</string>
     <string name="detail_missing">This item no longer exists.</string>
     <string name="detail_title_label">Title</string>
     <string name="detail_note_label">Note</string>
 
     <!-- Add manually -->
-    <string name="add_title">Add to LinkSpace</string>
+    <string name="add_title">Add to Link Space</string>
     <string name="add_mode_link">Link</string>
     <string name="add_mode_note">Note</string>
     <string name="add_mode_file">File</string>
@@ -274,7 +274,7 @@
     <string name="add_note_content">Write your note</string>
     <string name="add_file_choose">Choose PDFs or images</string>
     <string name="add_file_change">Choose different files</string>
-    <string name="add_file_hint">Pick PDFs or images from your device. LinkSpace saves a private copy.</string>
+    <string name="add_file_hint">Pick PDFs or images from your device. Link Space saves a private copy.</string>
     <string name="add_file_selected">%1$d files selected</string>
     <string name="add_file_skipped">%1$d could not be used and were skipped.</string>
     <string name="add_duplicate_title">Already saved</string>
@@ -297,7 +297,7 @@
     <string name="channel_digest_description">Optional summaries of what to revisit and what you saved.</string>
     <string name="notification_reminder_title">Reminder</string>
     <string name="notification_daily_title">Worth a look today</string>
-    <string name="notification_weekly_title">Your week in LinkSpace</string>
+    <string name="notification_weekly_title">Your week in Link Space</string>
     <string name="notification_weekly_text">You saved %1$d and opened %2$d items in the last 7 days.</string>
     <plurals name="notification_part_due">
         <item quantity="one">%d reminder is due</item>
@@ -375,8 +375,8 @@
 
     <string name="settings_title">Reminders and Revisit</string>
     <string name="settings_notifications">Notifications</string>
-    <string name="settings_notifications_body">Reminders and summaries. Turn off to silence everything from LinkSpace.</string>
-    <string name="settings_blocked">Android is blocking LinkSpace notifications. Allow them in system settings.</string>
+    <string name="settings_notifications_body">Reminders and summaries. Turn off to silence everything from Link Space.</string>
+    <string name="settings_blocked">Android is blocking Link Space notifications. Allow them in system settings.</string>
     <string name="settings_open_system">Open system settings</string>
     <string name="settings_forgotten">Forgotten saves</string>
     <string name="settings_forgotten_body">Show items you have not opened for at least:</string>
@@ -412,4 +412,58 @@
     <string name="reminder_off_warning">Notifications are off, so this reminder will not show.</string>
     <string name="reminder_enable">Turn on</string>
     <string name="search_open">Search library</string>
+
+    <string name="account_title">Account and backup</string>
+    <string name="account_unavailable">Cloud backup is not set up in this build. Link Space works fully on this device without it.</string>
+    <string name="account_guest_body">Your library is stored on this device only. Connecting a Google account is optional and adds cloud backup and sync.</string>
+    <string name="account_connect">Connect Google account</string>
+    <string name="account_sync_now">Sync now</string>
+    <string name="account_sign_out">Sign out</string>
+    <string name="account_delete">Delete account and cloud data</string>
+    <string name="account_deleted">Account and cloud data deleted. Your library on this device is unchanged.</string>
+    <string name="account_delete_relogin">Sign in again to delete the account.</string>
+    <string name="account_crash_title">Send crash reports</string>
+    <string name="account_crash_body">Off by default. Sends crash details, not your library, to help fix bugs.</string>
+    <string name="sync_syncing">Syncing…</string>
+    <string name="sync_migrating">Backing up your library…</string>
+    <string name="sync_offline">Offline. %1$d changes wait for a connection.</string>
+    <string name="sync_error">%1$d changes could not sync. %2$s</string>
+    <string name="sync_needs_decision">Waiting for your choice.</string>
+    <string name="sync_waiting">%1$d changes waiting to sync.</string>
+    <string name="sync_up_to_date">Up to date.</string>
+    <string name="sync_last">Last sync: %1$s</string>
+    <string name="sync_never">Not synced yet.</string>
+    <string name="merge_title">This account already has a cloud library</string>
+    <string name="merge_counts">This device: %1$d items, %2$d collections. Cloud: %3$d items, %4$d collections.</string>
+    <string name="merge_explain">Merging keeps everything from both. Nothing is deleted on either side. The same link saved in both becomes one item, and collections or tags with the same name are combined.</string>
+    <string name="merge_confirm">Merge both</string>
+    <string name="merge_decline">Don\'t connect</string>
+    <string name="signout_title">Sign out?</string>
+    <string name="signout_body">Your library stays on this device and keeps working. It stops syncing. Changes made after signing out are not uploaded until you connect again.</string>
+    <string name="account_delete_title">Delete account and cloud data?</string>
+    <string name="account_delete_body">This permanently deletes your cloud library, the files uploaded with it, and your Link Space account link. It cannot be undone.\n\nThe library on this device is not deleted. Other devices keep their own copies but stop syncing.\n\nYou will be asked to choose your Google account again to confirm.</string>
+    <string name="account_delete_confirm">Delete everything in the cloud</string>
+    <string name="profile_stat_saved">Saved</string>
+    <string name="profile_stat_collections">Collections</string>
+    <string name="profile_stat_tags">Tags</string>
+    <string name="profile_chip_guest">On this device only</string>
+    <string name="profile_chip_backed_up">Backed up</string>
+    <string name="profile_chip_syncing">Syncing</string>
+    <string name="profile_chip_offline">Offline</string>
+    <string name="profile_chip_attention">Needs attention</string>
+    <string name="profile_back_up_title">Back up your library</string>
+    <string name="profile_back_up_body">Optional and free. Sign in with Google to keep links and notes safe and use them on another phone. Link Space works fully without it.</string>
+    <string name="profile_section_notifications">Notifications</string>
+    <string name="profile_section_privacy">Privacy</string>
+    <string name="profile_section_account">Account</string>
+    <string name="profile_section_danger">Danger zone</string>
+    <string name="profile_delete_body">Erases your cloud library and account. Your library on this phone stays.</string>
+    <string name="profile_signout_body">Stops syncing on this phone. Your library stays here.</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_choice_title">How do you want to start?</string>
+    <string name="onboarding_choice_body">Both are free. You can change this any time in Profile.</string>
+    <string name="onboarding_google">Sign in with Google</string>
+    <string name="onboarding_google_note">Backs up your library and lets you use it on another phone.</string>
+    <string name="onboarding_guest_hint">Everything stays on this phone. No account needed.</string>
 </resources>

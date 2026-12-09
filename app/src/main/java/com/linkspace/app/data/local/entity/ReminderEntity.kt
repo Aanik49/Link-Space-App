@@ -27,4 +27,6 @@ data class ReminderEntity(
     /** Set when the notification was shown, so a reschedule never shows it twice. */
     val notifiedAt: Long? = null,
     val createdAt: Long = nowMillis(),
+    /** Last change, for sync conflict checks. */
+    @androidx.room.ColumnInfo(defaultValue = "0") val updatedAt: Long = createdAt,
 )

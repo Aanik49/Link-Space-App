@@ -108,11 +108,36 @@ Flow is the same: Compose screen, ViewModel, repository, DAO. Search, Revisit an
 - Database version 4: `reminders.notifiedAt`, four indexes (`MIGRATION_3_4`). Existing data is kept.
 - Still in memory: the Browser screen (Inbox, smart and user collections) keeps its M3 in-memory search. Global Search is the paged one.
 
+## Optional cloud sync (Milestone 5)
+
+Guest mode is the default and needs nothing. Firebase is only used when the build has `app/google-services.json` (see `FIREBASE_SETUP.md`). Without it, `CloudModule` provides `UnavailableCloud`, no Firebase class is touched, and Profile says cloud backup is not set up.
+
+```
+Profile UI -> AccountViewModel -> SyncRepository (state machine) -> SyncEngine -> Room (SyncDao) + CloudStore / CloudFiles
+                                       ^                                   ^
+                              SyncWorker (WorkManager)          Firestore / Storage implementations
+```
+
+- **Room stays the source of truth.** The UI only reads Room. Nothing deletes local data because a cloud call failed. Applying cloud data to Room never needs the network.
+- **Outbox by database triggers.** `SyncSchema` installs SQLite triggers (on every open, `IF NOT EXISTS`) on items, collections, tags, reminders and the two membership tables. A change writes one row into `sync_operations` (primary key: type + id, so a later change replaces the earlier one). A membership change queues its item. Triggers only fire while `sync_meta.enabled = 1` and `suppress = 0`: guests queue nothing, and cloud changes applied to Room (inside a suppressed transaction) are not sent back. This covers every write path without touching the repositories.
+- **Documents** under `users/{uid}/`: `savedItems`, `collections`, `tags`, `reminders`, `profile/main`. Item documents carry the fields in the spec plus `normalizedUrl`, `isInbox`, `thumbnailUrl`, `mimeType` and attachment info. Memberships are `collectionIds` and `tagIds` inside the item. No binary data goes into Firestore.
+- **Files.** A PDF or image up to 25 MB is uploaded once to `users/{uid}/items/{itemId}/attachment.<ext>` and downloaded on other devices after the item arrives. Web thumbnails are links and are not copied. Collection cover images are not synced.
+- **Push.** `SyncEngine.push` drains the outbox. A transient error (no network) stops the run and WorkManager retries with exponential backoff (30 s base, up to 8 attempts per chain). A permanent error counts an attempt on that record (limit 5) and moves on; it shows as "could not sync" and "Sync now" resets it.
+- **Pull.** Per type, `serverUpdatedAt > cursor` ordered by the server clock, 200 per page, cursor saved per page. Only changes since the last pull are read. Order: tags, collections, items, reminders.
+- **Conflict policy** (`ConflictPolicy`, one pure rule set used by the app and the Firestore transaction): whole-record last-writer-wins on `updatedAt`; equal means same; **a deletion is final** (a tombstone beats any edit, so an old device cannot bring a deleted item back); a rejected write never overwrites, the newer cloud copy is pulled instead. Deletions are tombstones (`deletedAt`) in the cloud. Locally items are removed for real (as before) and the delete is queued. A delete queued but not yet sent also blocks a pull from re-inserting the item.
+- **Tags** are unique by name: a cloud tag whose name already exists locally is aliased to the local one (`tagmap.*`).
+- **Guest to Google.** `SyncRepository.run()` is a resumable state machine stored in `sync_meta.migration`: no cloud library -> `UPLOADING`; cloud library exists -> `NEEDS_DECISION` (the user sees both counts and chooses Merge or Don't connect; nothing is uploaded or downloaded before) -> `MERGING` -> `DONE`. Merge pulls with duplicate detection (same normalized link = one item, local record kept, memberships added; same collection name = one collection; the cloud twin is retired with a tombstone), then queues the whole local library (`INSERT OR IGNORE`, so a resume keeps progress), pushes, and verifies (queue empty and cloud live counts at least the local counts). Uploads are idempotent (same ids), so an interrupted run never creates duplicates. Guest data is never deleted.
+- **When sync runs.** `SyncCoordinator`: at launch if signed in and the last sync is older than 15 minutes (or migration unfinished), after local edits (3 s debounce), periodically (6 h), and on "Sync now". Always with a network constraint. The library is not re-uploaded on app start.
+- **Account deletion.** Profile, Delete account and cloud data: confirm, sign in again (Firebase requires a recent login), delete all Storage files, all Firestore documents, then the Firebase account. The library on this device is kept.
+- **Security.** `firebase/firestore.rules` and `firebase/storage.rules`: owner-only under `users/{uid}`, typed and size-limited fields, `serverUpdatedAt` must equal the server time, attachment path must be inside the owner's folder, files max 25 MB and PDF or image only, everything else denied. The UID always comes from `request.auth`. No admin credentials in the app. App Check is installed when configured (Play Integrity in release, debug provider in debug).
+- **Crash reports** are opt-in (Profile) and only when configured.
+- Database v5: `sync_operations` redefined, `sync_meta` added, `reminders.updatedAt` added (`MIGRATION_4_5`).
+
 ## Strings and i18n
 
 All user-visible text lives in `res/values/strings.xml`. Add `values-xx/strings.xml` to add a language.
 
 ## Not built yet
 
-Firebase, sign-in, sync, import and export, trash.
+Import and export, trash, synced preferences, collection cover sync, realtime listeners.
 No ads, billing, premium or AI code or dependencies, by decision.

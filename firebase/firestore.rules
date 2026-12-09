@@ -1,0 +1,139 @@
+rules_version = '2';
+
+// Every record lives under users/{uid}. Only that signed-in user can touch it. Nothing is public.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function owner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function optStr(d, k, max) {
+      return !(k in d) || d[k] == null || (d[k] is string && d[k].size() <= max);
+    }
+    function optInt(d, k) {
+      return !(k in d) || d[k] == null || d[k] is int;
+    }
+    function optBool(d, k) {
+      return !(k in d) || d[k] == null || d[k] is bool;
+    }
+    function optIds(d, k, max) {
+      return !(k in d) || (d[k] is list && d[k].size() <= max);
+    }
+
+    // The fields every synced record has. serverUpdatedAt must be the server's own clock, never a client value.
+    function common(id) {
+      let d = request.resource.data;
+      return d.id == id
+        && d.schemaVersion is int
+        && d.updatedAt is int
+        && d.serverUpdatedAt == request.time
+        && optInt(d, 'deletedAt');
+    }
+
+    function isTombstone() {
+      return request.resource.data.get('deletedAt', null) != null;
+    }
+
+    match /users/{uid} {
+      // The user document itself holds nothing; the owner may remove it during account deletion.
+      allow delete: if owner(uid);
+
+      match /profile/{docId} {
+        allow read, delete: if owner(uid);
+        allow create, update: if owner(uid) && docId == 'main'
+          && request.resource.data.keys().hasOnly(['createdAt', 'schemaVersion'])
+          && request.resource.data.schemaVersion is int;
+      }
+
+      match /savedItems/{id} {
+        allow read, delete: if owner(uid);
+        allow create, update: if owner(uid) && common(id) && (
+          (isTombstone()
+            && request.resource.data.keys().hasOnly(['id', 'schemaVersion', 'updatedAt', 'deletedAt', 'serverUpdatedAt']))
+          || (
+            request.resource.data.keys().hasOnly([
+              'id', 'schemaVersion', 'title', 'url', 'normalizedUrl', 'description', 'contentType', 'sourceDomain', 'sourceApp',
+              'personalNote', 'isFavorite', 'isArchived', 'isInbox', 'collectionIds', 'tagIds', 'savedAt', 'updatedAt',
+              'lastOpenedAt', 'deletedAt', 'thumbnailUrl', 'mimeType', 'attachmentPath', 'attachmentName', 'attachmentSize',
+              'serverUpdatedAt'])
+            && request.resource.data.title is string && request.resource.data.title.size() <= 2000
+            && request.resource.data.contentType in ['LINK', 'YOUTUBE', 'SOCIAL', 'IMAGE', 'PDF', 'FILE', 'NOTE', 'ARTICLE']
+            && optStr(request.resource.data, 'url', 4096)
+            && optStr(request.resource.data, 'normalizedUrl', 4096)
+            && optStr(request.resource.data, 'description', 20000)
+            && optStr(request.resource.data, 'sourceDomain', 255)
+            && optStr(request.resource.data, 'sourceApp', 255)
+            && optStr(request.resource.data, 'personalNote', 100000)
+            && optStr(request.resource.data, 'thumbnailUrl', 4096)
+            && optStr(request.resource.data, 'mimeType', 255)
+            && optStr(request.resource.data, 'attachmentName', 255)
+            // The attachment path must be inside this user's own folder.
+            && (!('attachmentPath' in request.resource.data) || request.resource.data.attachmentPath == null
+                || (request.resource.data.attachmentPath is string
+                    && request.resource.data.attachmentPath.matches('users/' + uid + '/items/' + id + '/.*')))
+            && optInt(request.resource.data, 'attachmentSize')
+            && optBool(request.resource.data, 'isFavorite')
+            && optBool(request.resource.data, 'isArchived')
+            && optBool(request.resource.data, 'isInbox')
+            && optIds(request.resource.data, 'collectionIds', 500)
+            && optIds(request.resource.data, 'tagIds', 500)
+            && optInt(request.resource.data, 'savedAt')
+            && optInt(request.resource.data, 'lastOpenedAt')));
+      }
+
+      match /collections/{id} {
+        allow read, delete: if owner(uid);
+        allow create, update: if owner(uid) && common(id) && (
+          (isTombstone()
+            && request.resource.data.keys().hasOnly(['id', 'schemaVersion', 'updatedAt', 'deletedAt', 'serverUpdatedAt']))
+          || (
+            request.resource.data.keys().hasOnly([
+              'id', 'schemaVersion', 'name', 'description', 'colorHex', 'iconName', 'sortOrder', 'createdAt', 'updatedAt',
+              'deletedAt', 'serverUpdatedAt'])
+            && request.resource.data.name is string && request.resource.data.name.size() <= 200
+            && optStr(request.resource.data, 'description', 5000)
+            && optStr(request.resource.data, 'colorHex', 16)
+            && optStr(request.resource.data, 'iconName', 64)
+            && optInt(request.resource.data, 'sortOrder')
+            && optInt(request.resource.data, 'createdAt')));
+      }
+
+      match /tags/{id} {
+        allow read, delete: if owner(uid);
+        allow create, update: if owner(uid) && common(id) && (
+          (isTombstone()
+            && request.resource.data.keys().hasOnly(['id', 'schemaVersion', 'updatedAt', 'deletedAt', 'serverUpdatedAt']))
+          || (
+            request.resource.data.keys().hasOnly(['id', 'schemaVersion', 'name', 'normalizedName', 'createdAt', 'updatedAt', 'deletedAt', 'serverUpdatedAt'])
+            && request.resource.data.name is string && request.resource.data.name.size() <= 100
+            && request.resource.data.normalizedName is string && request.resource.data.normalizedName.size() <= 100
+            && optInt(request.resource.data, 'createdAt')));
+      }
+
+      match /reminders/{id} {
+        allow read, delete: if owner(uid);
+        allow create, update: if owner(uid) && common(id) && (
+          (isTombstone()
+            && request.resource.data.keys().hasOnly(['id', 'schemaVersion', 'updatedAt', 'deletedAt', 'serverUpdatedAt']))
+          || (
+            request.resource.data.keys().hasOnly(['id', 'schemaVersion', 'itemId', 'remindAt', 'isDone', 'notifiedAt', 'createdAt', 'updatedAt', 'deletedAt', 'serverUpdatedAt'])
+            && request.resource.data.itemId is string && request.resource.data.itemId.size() <= 128
+            && request.resource.data.remindAt is int
+            && optBool(request.resource.data, 'isDone')
+            && optInt(request.resource.data, 'notifiedAt')
+            && optInt(request.resource.data, 'createdAt')));
+      }
+
+      // Reserved for synced preferences (not used by the app yet). Owner only, small, typed.
+      match /settings/{docId} {
+        allow read, delete: if owner(uid);
+        allow create, update: if owner(uid) && docId == 'preferences' && request.resource.data.size() <= 30;
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

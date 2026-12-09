@@ -14,6 +14,11 @@ val OnCyan = Color(0xFF04222B)
 val Mint = Color(0xFF39C98A)
 val Coral = Color(0xFFF87171)
 
+/** Extra accents for icon tiles, so rows and sections are told apart at a glance. */
+val AccentAmber = Color(0xFFF2B33D)
+val AccentViolet = Color(0xFF9D8CFF)
+val AccentBlue = Color(0xFF4C9BFF)
+
 // Light palette. Accent colours are darkened to keep text contrast above 4.5:1 on white.
 val DayBackground = Color(0xFFF4F7FB)
 val DaySurface = Color(0xFFFFFFFF)

@@ -38,10 +38,10 @@ interface ReminderDao {
     @Query("SELECT * FROM reminders WHERE isDone = 0 AND notifiedAt IS NULL")
     suspend fun getSchedulable(): List<ReminderEntity>
 
-    @Query("UPDATE reminders SET notifiedAt = :now WHERE id = :id")
+    @Query("UPDATE reminders SET notifiedAt = :now, updatedAt = :now WHERE id = :id")
     suspend fun markNotified(id: String, now: Long)
 
-    @Query("UPDATE reminders SET isDone = 1 WHERE id = :id")
+    @Query("UPDATE reminders SET isDone = 1, updatedAt = CAST(strftime('%s','now') AS INTEGER) * 1000 WHERE id = :id")
     suspend fun markDone(id: String)
 
     @Query("DELETE FROM reminders WHERE id = :id")

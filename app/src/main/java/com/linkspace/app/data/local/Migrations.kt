@@ -22,6 +22,20 @@ object Migrations {
         }
     }
 
+    /** Replaces the unused M1 outbox with the real one and adds the sync state table. Triggers are installed on open. */
+    val MIGRATION_4_5 = object : Migration(4, 5) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE reminders ADD COLUMN updatedAt INTEGER NOT NULL DEFAULT 0")
+            db.execSQL("UPDATE reminders SET updatedAt = createdAt")
+            db.execSQL("DROP TABLE IF EXISTS sync_operations")
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS sync_operations (entityType TEXT NOT NULL, entityId TEXT NOT NULL, operation TEXT NOT NULL, " +
+                    "attempts INTEGER NOT NULL, createdAt INTEGER NOT NULL, lastError TEXT, PRIMARY KEY(entityType, entityId))",
+            )
+            db.execSQL("CREATE TABLE IF NOT EXISTS sync_meta (`key` TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY(`key`))")
+        }
+    }
+
     /** Adds link metadata and duplicate-detection columns. Existing rows keep all data. */
     val MIGRATION_1_2 = object : Migration(1, 2) {
         override fun migrate(db: SupportSQLiteDatabase) {

@@ -7,6 +7,13 @@
         <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 
+    <!-- Cold-start splash: app icon on the dark brand background, then the normal theme. -->
+    <style name="Theme.LinkSpace.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/ls_window_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="postSplashScreenTheme">@style/Theme.LinkSpace</item>
+    </style>
+
     <!-- Save sheet floats over whatever app the user was in. -->
     <style name="Theme.LinkSpace.Share" parent="Theme.LinkSpace">
         <item name="android:windowIsTranslucent">true</item>

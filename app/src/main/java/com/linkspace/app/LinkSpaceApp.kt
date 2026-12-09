@@ -21,13 +21,29 @@ class LinkSpaceApp : Application(), SingletonImageLoader.Factory {
     @Inject lateinit var httpClient: OkHttpClient
     @Inject lateinit var metadataScheduler: MetadataScheduler
     @Inject lateinit var reminders: ReminderRepository
+    @Inject lateinit var syncCoordinator: com.linkspace.app.data.sync.SyncCoordinator
+    @Inject lateinit var preferences: com.linkspace.app.data.preferences.UserPreferencesRepository
 
     override fun onCreate() {
         super.onCreate()
         // Picks up links whose details could not be fetched last time (offline, app closed).
         metadataScheduler.schedule(ExistingWorkPolicy.KEEP)
         // Keeps reminders and the daily or weekly notification on time after any change since the last run.
-        CoroutineScope(SupervisorJob() + Dispatchers.Default).launch { reminders.rescheduleAll() }
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        scope.launch { reminders.rescheduleAll() }
+        setUpFirebase(scope)
+    }
+
+    /** Everything Firebase is skipped unless the build has a Firebase configuration. Guest mode never touches it. */
+    private fun setUpFirebase(scope: CoroutineScope) {
+        if (!com.linkspace.app.data.sync.CloudConfig.isConfigured(this)) return
+        com.google.firebase.appcheck.FirebaseAppCheck.getInstance()
+            .installAppCheckProviderFactory(com.linkspace.app.data.sync.AppCheckProviders.factory())
+        // Crash reports are off until the user turns them on in Profile.
+        scope.launch {
+            preferences.preferences.collect { com.google.firebase.crashlytics.FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(it.crashReports) }
+        }
+        syncCoordinator.start(scope)
     }
 
     /** Remote thumbnails use the same guarded client: HTTPS only, public addresses only. */

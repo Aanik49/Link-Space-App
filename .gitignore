@@ -10,3 +10,11 @@
 .cxx/
 *.keystore
 *.jks
+
+# Firebase client config and local secrets stay out of Git
+google-services.json
+**/google-services.json
+service-account*.json
+
+# Node tooling (firebase rules tests)
+node_modules/

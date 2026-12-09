@@ -15,9 +15,12 @@
         android:supportsRtl="true"
         android:enableOnBackInvokedCallback="false"
         android:theme="@style/Theme.LinkSpace">
+        <!-- Crash reports stay off until the user opts in (Profile). -->
+        <meta-data android:name="firebase_crashlytics_collection_enabled" android:value="false" />
 
         <activity
             android:name=".MainActivity"
+            android:theme="@style/Theme.LinkSpace.Starting"
             android:exported="true"
             android:launchMode="singleTop"
             android:windowSoftInputMode="adjustResize">

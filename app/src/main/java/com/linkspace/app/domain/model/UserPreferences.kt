@@ -24,6 +24,8 @@ data class UserPreferences(
     /** Master switch for every notification LinkSpace posts. Android's own permission still applies on top. */
     val notificationsEnabled: Boolean = true,
     val dailyNudge: Boolean = false,
+    /** Crash reports go to Firebase Crashlytics only if the user turns this on (and the build has Firebase). */
+    val crashReports: Boolean = false,
     val weeklyRecap: Boolean = false,
     /** Preferred time for reminders set with a preset, and for the daily and weekly notifications. */
     val reminderMinute: Int = 9 * 60,
