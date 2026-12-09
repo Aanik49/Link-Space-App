@@ -22,7 +22,7 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): LinkSpaceDatabase =
-        Room.databaseBuilder(context, LinkSpaceDatabase::class.java, LinkSpaceDatabase.NAME).addMigrations(Migrations.MIGRATION_1_2, Migrations.MIGRATION_2_3).build()
+        Room.databaseBuilder(context, LinkSpaceDatabase::class.java, LinkSpaceDatabase.NAME).addMigrations(Migrations.MIGRATION_1_2, Migrations.MIGRATION_2_3, Migrations.MIGRATION_3_4).build()
 
     @Provides fun provideSavedItemDao(db: LinkSpaceDatabase): SavedItemDao = db.savedItemDao()
     @Provides fun provideCollectionDao(db: LinkSpaceDatabase): CollectionDao = db.collectionDao()

@@ -20,6 +20,11 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
@@ -77,10 +82,15 @@ fun LibraryItemCollection(
     onLongClick: ((LibraryItem) -> Unit)? = null,
     header: (@Composable () -> Unit)? = null,
     menu: (@Composable (LibraryItem, dismiss: () -> Unit) -> Unit)? = null,
+    /** Called when the user scrolls close to the last item, so a windowed source can load more. */
+    onNearEnd: (() -> Unit)? = null,
 ) {
     val selecting = selectedIds.isNotEmpty()
+    val headerCount = if (header != null) 1 else 0
     when (viewMode) {
-        ViewMode.LIST -> LazyColumn(modifier.fillMaxSize(), contentPadding = ListPadding, verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+        ViewMode.LIST -> LazyColumn(modifier.fillMaxSize(), state = rememberLazyListState().also { state ->
+            NearEndEffect(onNearEnd, items.size + headerCount) { state.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 }
+        }, contentPadding = ListPadding, verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
             if (header != null) item(key = "header") { header() }
             items(items, key = { it.item.id }) { entry ->
                 LibraryItemCard(entry, grid = false, selected = entry.item.id in selectedIds, selecting = selecting, onClick = { onClick(entry) }, onLongClick = onLongClick?.let { { it(entry) } }, menu = menu)
@@ -89,6 +99,9 @@ fun LibraryItemCollection(
         ViewMode.GRID -> LazyVerticalGrid(
             GridCells.Fixed(2),
             modifier.fillMaxSize(),
+            state = rememberLazyGridState().also { state ->
+                NearEndEffect(onNearEnd, items.size + headerCount) { state.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 }
+            },
             contentPadding = ListPadding,
             horizontalArrangement = Arrangement.spacedBy(Spacing.md),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
@@ -98,6 +111,18 @@ fun LibraryItemCollection(
                 LibraryItemCard(entry, grid = true, selected = entry.item.id in selectedIds, selecting = selecting, onClick = { onClick(entry) }, onLongClick = onLongClick?.let { { it(entry) } }, menu = menu)
             }
         }
+    }
+}
+
+private const val NEAR_END = 6
+
+/** Calls [onNearEnd] once the last visible index gets within a few items of [total]. */
+@Composable
+private fun NearEndEffect(onNearEnd: (() -> Unit)?, total: Int, lastVisible: () -> Int) {
+    if (onNearEnd == null) return
+    val latest by rememberUpdatedState(onNearEnd)
+    LaunchedEffect(total) {
+        snapshotFlow(lastVisible).collect { if (it >= total - NEAR_END) latest() }
     }
 }
 

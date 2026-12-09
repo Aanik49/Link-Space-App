@@ -24,5 +24,7 @@ data class ReminderEntity(
     val itemId: String,
     val remindAt: Long,
     val isDone: Boolean = false,
+    /** Set when the notification was shown, so a reschedule never shows it twice. */
+    val notifiedAt: Long? = null,
     val createdAt: Long = nowMillis(),
 )

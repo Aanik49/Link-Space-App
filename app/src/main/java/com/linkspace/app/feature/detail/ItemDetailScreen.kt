@@ -74,11 +74,14 @@ import com.linkspace.app.feature.library.TagSheet
 import com.linkspace.app.feature.library.iconFor
 import com.linkspace.app.feature.library.labelFor
 import com.linkspace.app.feature.library.rememberDateTime
+import com.linkspace.app.feature.reminder.ReminderSheet
+import com.linkspace.app.feature.reminder.rememberNotificationPermissionRequester
+import com.linkspace.app.feature.reminder.rememberNotificationsAllowed
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 
-private enum class Sheet { Collections, Tags, Delete, Title, Note }
+private enum class Sheet { Collections, Tags, Delete, Title, Note, Reminder }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -227,14 +230,31 @@ fun ItemDetailScreen(
 
                     Section(stringResource(R.string.detail_reminder)) {
                         val reminder = s.detail.reminders.firstOrNull()
+                        val allowed by rememberNotificationsAllowed()
+                        val appOn by viewModel.notificationsEnabled.collectAsStateWithLifecycle()
+                        val ask = rememberNotificationPermissionRequester {}
                         if (reminder == null) {
                             Muted(stringResource(R.string.detail_reminder_none))
                         } else {
-                            val at = rememberDateTime(reminder.remindAt)
                             Text(
-                                stringResource(if (reminder.isDone) R.string.detail_reminder_done else R.string.detail_reminder_at, at),
+                                stringResource(if (reminder.isDone) R.string.detail_reminder_done else R.string.detail_reminder_at, rememberDateTime(reminder.remindAt)),
                                 style = MaterialTheme.typography.bodyMedium,
                             )
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                            TextButton(onClick = { sheet = Sheet.Reminder }) {
+                                Text(stringResource(if (reminder == null || reminder.isDone) R.string.reminder_set else R.string.reminder_edit))
+                            }
+                            if (reminder != null && !reminder.isDone) {
+                                TextButton(onClick = { viewModel.completeReminder(reminder.id) }) { Text(stringResource(R.string.reminder_done)) }
+                            }
+                            if (reminder != null) {
+                                TextButton(onClick = { viewModel.cancelReminder(reminder.id) }) { Text(stringResource(R.string.reminder_cancel)) }
+                            }
+                        }
+                        if (reminder != null && !reminder.isDone && (!allowed || !appOn)) {
+                            Muted(stringResource(R.string.reminder_off_warning))
+                            if (!allowed) TextButton(onClick = ask) { Text(stringResource(R.string.reminder_enable)) }
                         }
                     }
 
@@ -284,6 +304,17 @@ fun ItemDetailScreen(
                     onSave = { viewModel.updateNote(it); sheet = null },
                     onDismiss = { sheet = null },
                 )
+                Sheet.Reminder -> {
+                    val minute by viewModel.reminderMinute.collectAsStateWithLifecycle()
+                    val allowed by rememberNotificationsAllowed()
+                    val ask = rememberNotificationPermissionRequester {}
+                    ReminderSheet(
+                        reminderMinute = minute,
+                        // Ask for notification access only now, when the user has just chosen a time.
+                        onPick = { viewModel.setReminder(it); sheet = null; if (!allowed) ask() },
+                        onDismiss = { sheet = null },
+                    )
+                }
                 null -> Unit
             }
         }

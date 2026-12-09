@@ -39,7 +39,7 @@ import com.linkspace.app.domain.model.ThemeMode
 import com.linkspace.app.domain.model.ViewMode
 
 @Composable
-fun ProfileScreen(modifier: Modifier = Modifier, viewModel: ProfileViewModel = hiltViewModel()) {
+fun ProfileScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier, viewModel: ProfileViewModel = hiltViewModel()) {
     val prefs by viewModel.uiState.collectAsStateWithLifecycle()
 
     Column(
@@ -100,6 +100,19 @@ fun ProfileScreen(modifier: Modifier = Modifier, viewModel: ProfileViewModel = h
                 ),
                 selected = prefs.viewMode,
                 onSelect = viewModel::setViewMode,
+            )
+        }
+
+        LsCard(onClick = onOpenSettings) {
+            Text(
+                stringResource(R.string.profile_reminders_entry),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                stringResource(R.string.profile_reminders_entry_body),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
 

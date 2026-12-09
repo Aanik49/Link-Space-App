@@ -3,6 +3,13 @@ package com.linkspace.app.data.local.dao
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.RawQuery
+import androidx.sqlite.db.SupportSQLiteQuery
+import com.linkspace.app.data.local.entity.CollectionEntity
+import com.linkspace.app.data.local.entity.ItemCollectionCrossRef
+import com.linkspace.app.data.local.entity.ItemTagCrossRef
+import com.linkspace.app.data.local.entity.TagEntity
+import com.linkspace.app.domain.model.ItemType
 import androidx.room.Upsert
 import com.linkspace.app.data.local.entity.SavedItemEntity
 import com.linkspace.app.domain.model.MetadataStatus
@@ -121,8 +128,53 @@ interface SavedItemDao {
     @Query("UPDATE saved_items SET updatedAt = :now WHERE id IN (:ids)")
     suspend fun touch(ids: List<String>, now: Long)
 
-    @Query("UPDATE saved_items SET lastOpenedAt = :now WHERE id = :id")
-    suspend fun markOpened(id: String, now: Long)
+    /** [before] makes repeat opens within a short span a no-op, so a busy UI never floods the database. */
+    @Query("UPDATE saved_items SET lastOpenedAt = :now WHERE id = :id AND (lastOpenedAt IS NULL OR lastOpenedAt <= :before)")
+    suspend fun markOpened(id: String, now: Long, before: Long)
+
+    @RawQuery(observedEntities = [SavedItemEntity::class, ItemTagCrossRef::class, TagEntity::class, ItemCollectionCrossRef::class, CollectionEntity::class])
+    fun search(query: SupportSQLiteQuery): Flow<List<SavedItemEntity>>
+
+    @RawQuery(observedEntities = [SavedItemEntity::class, ItemTagCrossRef::class, TagEntity::class, ItemCollectionCrossRef::class, CollectionEntity::class])
+    fun searchCount(query: SupportSQLiteQuery): Flow<Int>
+
+    @Query("SELECT domain AS domain, COUNT(*) AS count FROM saved_items WHERE deletedAt IS NULL AND domain IS NOT NULL GROUP BY domain ORDER BY count DESC, domain LIMIT 100")
+    fun observeDomains(): Flow<List<DomainCount>>
+
+    @Query("SELECT * FROM saved_items WHERE deletedAt IS NULL AND isArchived = 0 AND lastOpenedAt IS NOT NULL ORDER BY lastOpenedAt DESC, id LIMIT :limit")
+    fun observeRecentlyOpened(limit: Int): Flow<List<SavedItemEntity>>
+
+    /** Saved on [monthDay] ("MM-dd", device time zone) in an earlier year than the one starting at [yearStart]. */
+    @Query(
+        """
+        SELECT * FROM saved_items WHERE deletedAt IS NULL AND isArchived = 0 AND createdAt < :yearStart
+        AND strftime('%m-%d', createdAt / 1000, 'unixepoch', 'localtime') = :monthDay
+        ORDER BY createdAt DESC, id LIMIT :limit
+        """,
+    )
+    fun observeOnThisDay(monthDay: String, yearStart: Long, limit: Int): Flow<List<SavedItemEntity>>
+
+    /** Not opened since [cutoff]. An item never opened counts from the day it was saved. */
+    @Query(
+        """
+        SELECT * FROM saved_items WHERE deletedAt IS NULL AND isArchived = 0 AND COALESCE(lastOpenedAt, createdAt) < :cutoff
+        ORDER BY COALESCE(lastOpenedAt, createdAt) ASC, id LIMIT :limit
+        """,
+    )
+    fun observeForgotten(cutoff: Long, limit: Int): Flow<List<SavedItemEntity>>
+
+    @Query("SELECT COUNT(*) FROM saved_items WHERE deletedAt IS NULL AND isArchived = 0 AND COALESCE(lastOpenedAt, createdAt) < :cutoff")
+    fun observeForgottenCount(cutoff: Long): Flow<Int>
+
+    @Query("SELECT COUNT(*) FROM saved_items WHERE deletedAt IS NULL AND createdAt >= :since")
+    fun observeSavedSince(since: Long): Flow<Int>
+
+    @Query("SELECT COUNT(*) FROM saved_items WHERE deletedAt IS NULL AND lastOpenedAt >= :since")
+    fun observeOpenedSince(since: Long): Flow<Int>
+
+    /** Types of items saved or opened since [since]. */
+    @Query("SELECT type AS type, COUNT(*) AS count FROM saved_items WHERE deletedAt IS NULL AND (createdAt >= :since OR lastOpenedAt >= :since) GROUP BY type ORDER BY count DESC, type")
+    fun observeTypeCountsSince(since: Long): Flow<List<TypeCount>>
 
     @Query("SELECT localUri FROM saved_items WHERE id IN (:ids) AND localUri IS NOT NULL")
     suspend fun getLocalPaths(ids: List<String>): List<String>
@@ -130,5 +182,9 @@ interface SavedItemDao {
     @Query("DELETE FROM saved_items WHERE id IN (:ids)")
     suspend fun deleteByIds(ids: List<String>)
 }
+
+data class DomainCount(val domain: String, val count: Int)
+
+data class TypeCount(val type: ItemType, val count: Int)
 
 data class ItemCounts(val total: Int, val favorites: Int, val archived: Int, val unorganized: Int)

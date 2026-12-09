@@ -19,6 +19,8 @@ object Routes {
     const val ONBOARDING = "onboarding"
     const val BROWSE = "browse/{scope}"
     const val ITEM = "item/{id}"
+    const val SEARCH = "search"
+    const val SETTINGS = "settings"
 
     fun browse(scope: com.linkspace.app.domain.model.LibraryScope) = "browse/${android.net.Uri.encode(scope.key)}"
     fun item(id: String) = "item/$id"

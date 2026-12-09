@@ -26,7 +26,7 @@ import com.linkspace.app.data.local.entity.TagEntity
         ReminderEntity::class,
         SyncOperationEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)

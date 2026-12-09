@@ -2,6 +2,9 @@ package com.linkspace.app.feature.home
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Bookmarks
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -36,7 +39,7 @@ class HomeViewModel @Inject constructor(repository: LibraryRepository, preferenc
 }
 
 @Composable
-fun HomeScreen(onOpenItem: (String) -> Unit, modifier: Modifier = Modifier, viewModel: HomeViewModel = hiltViewModel()) {
+fun HomeScreen(onOpenItem: (String) -> Unit, onOpenSearch: () -> Unit, modifier: Modifier = Modifier, viewModel: HomeViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val viewMode by viewModel.viewMode.collectAsStateWithLifecycle()
     LsListScreen(
@@ -45,6 +48,11 @@ fun HomeScreen(onOpenItem: (String) -> Unit, modifier: Modifier = Modifier, view
         state = state,
         onRetry = viewModel::retry,
         modifier = modifier,
+        headerAction = {
+            IconButton(onClick = onOpenSearch) {
+                Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.search_open))
+            }
+        },
         empty = {
             LsEmptyState(
                 icon = Icons.Outlined.Bookmarks,

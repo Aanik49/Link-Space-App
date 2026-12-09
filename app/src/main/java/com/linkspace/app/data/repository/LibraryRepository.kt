@@ -12,7 +12,11 @@ import com.linkspace.app.domain.model.LibraryItem
 import com.linkspace.app.domain.model.LibraryScope
 import com.linkspace.app.domain.model.ReminderInfo
 import com.linkspace.app.domain.model.SmartCounts
+import com.linkspace.app.data.local.entity.SavedItemEntity
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -48,6 +52,25 @@ class LibraryRepository @Inject constructor(
         }
     }
 
+    /**
+     * Adds tags and collections to a bounded list of items. Only links of these ids are read, so a large library is
+     * never loaded whole. Callers keep the list at 900 ids or fewer (SQLite's bound-argument limit is 999).
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun linked(items: Flow<List<SavedItemEntity>>): Flow<List<LibraryItem>> = items.flatMapLatest { list ->
+        if (list.isEmpty()) {
+            flowOf(emptyList())
+        } else {
+            val ids = list.map { it.id }
+            combine(tagDao.observeLinksFor(ids), collectionDao.observeLinksFor(ids)) { tagLinks, collectionLinks ->
+                val tagsByItem = tagLinks.groupBy({ it.itemId }, { it.name })
+                val collectionsByItem = collectionLinks.groupBy({ it.itemId }, { CollectionRef(it.collectionId, it.name) })
+                list.map { LibraryItem(it.toDomain(), tagsByItem[it.id].orEmpty().sortedBy(String::lowercase), collectionsByItem[it.id].orEmpty()) }
+                    .onEach { seen[it.item.id] = it }
+            }
+        }
+    }
+
     fun observeItem(id: String): Flow<ItemDetail?> = combine(
         itemDao.observeById(id),
         tagDao.observeForItem(id),
@@ -57,7 +80,7 @@ class LibraryRepository @Inject constructor(
         item?.let {
             ItemDetail(
                 LibraryItem(it.toDomain(), tags.map { t -> t.name }, collections.map { c -> CollectionRef(c.id, c.name) }),
-                reminders.map { r -> ReminderInfo(r.remindAt, r.isDone) },
+                reminders.map { r -> ReminderInfo(r.id, r.remindAt, r.isDone) },
             )
         }
     }

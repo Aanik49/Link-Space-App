@@ -5,7 +5,9 @@ import com.linkspace.app.core.util.nowMillis
 import com.linkspace.app.data.files.FileImporter
 import com.linkspace.app.data.local.LinkSpaceDatabase
 import com.linkspace.app.data.local.dao.CollectionDao
+import com.linkspace.app.data.local.dao.ReminderDao
 import com.linkspace.app.data.local.dao.SavedItemDao
+import com.linkspace.app.data.work.ReminderScheduler
 import com.linkspace.app.data.local.dao.TagDao
 import com.linkspace.app.data.local.entity.ItemCollectionCrossRef
 import com.linkspace.app.data.local.entity.ItemTagCrossRef
@@ -21,6 +23,8 @@ class ItemRepository @Inject constructor(
     private val tagDao: TagDao,
     private val tagResolver: TagResolver,
     private val fileImporter: FileImporter,
+    private val reminderDao: ReminderDao,
+    private val reminderScheduler: ReminderScheduler,
 ) {
     suspend fun setFavorite(ids: Collection<String>, value: Boolean) = inChunks(ids) { itemDao.setFavorite(it, value, nowMillis()) }
 
@@ -34,7 +38,11 @@ class ItemRepository @Inject constructor(
     suspend fun updateNote(id: String, note: String?) =
         itemDao.updateNote(id, note?.trim()?.take(MAX_NOTE)?.ifEmpty { null }, nowMillis())
 
-    suspend fun markOpened(id: String) = itemDao.markOpened(id, nowMillis())
+    /** Repeat opens within [REOPEN_GAP] are ignored, so rapid taps and recompositions write once. */
+    suspend fun markOpened(id: String) {
+        val now = nowMillis()
+        itemDao.markOpened(id, now, now - REOPEN_GAP)
+    }
 
     /** Adds the items to each collection. Existing memberships stay. */
     suspend fun addToCollections(ids: Collection<String>, collectionIds: Collection<String>) = db.withTransaction {
@@ -79,10 +87,13 @@ class ItemRepository @Inject constructor(
     suspend fun delete(ids: Collection<String>) {
         val list = ids.toList()
         val paths = list.chunked(CHUNK).flatMap { itemDao.getLocalPaths(it) }
+        // The rows go with the item, but queued work would otherwise sit until its time and then find nothing.
+        val reminderIds = list.chunked(CHUNK).flatMap { reminderDao.idsForItems(it) }
         db.withTransaction {
             inChunks(list) { itemDao.deleteByIds(it) }
             tagDao.deleteUnused()
         }
+        reminderIds.forEach(reminderScheduler::cancel)
         paths.forEach { fileImporter.deleteFolderOf(it) }
     }
 
@@ -92,6 +103,7 @@ class ItemRepository @Inject constructor(
 
     private companion object {
         const val CHUNK = 500
+        const val REOPEN_GAP = 60_000L
         const val MAX_TITLE = 200
         const val MAX_NOTE = 10_000
     }

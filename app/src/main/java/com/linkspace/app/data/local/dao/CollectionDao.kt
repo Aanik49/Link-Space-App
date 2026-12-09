@@ -83,6 +83,29 @@ interface CollectionDao {
         """,
     )
     fun observeLinks(): Flow<List<ItemCollectionName>>
+
+    @Query(
+        """
+        SELECT ic.itemId AS itemId, c.id AS collectionId, c.name AS name FROM item_collection ic
+        INNER JOIN collections c ON c.id = ic.collectionId
+        WHERE c.deletedAt IS NULL AND ic.itemId IN (:itemIds) ORDER BY c.sortOrder, c.createdAt
+        """,
+    )
+    fun observeLinksFor(itemIds: List<String>): Flow<List<ItemCollectionName>>
+
+    /** Collections ranked by how many of their items were saved or opened since [since]. */
+    @Query(
+        """
+        SELECT c.id AS id, c.name AS name, COUNT(DISTINCT i.id) AS count FROM collections c
+        INNER JOIN item_collection ic ON ic.collectionId = c.id
+        INNER JOIN saved_items i ON i.id = ic.itemId
+        WHERE c.deletedAt IS NULL AND i.deletedAt IS NULL AND (i.createdAt >= :since OR i.lastOpenedAt >= :since)
+        GROUP BY c.id ORDER BY count DESC, c.name LIMIT :limit
+        """,
+    )
+    fun observeMostUsedSince(since: Long, limit: Int): Flow<List<CollectionUse>>
 }
 
 data class ItemCollectionName(val itemId: String, val collectionId: String, val name: String)
+
+data class CollectionUse(val id: String, val name: String, val count: Int)

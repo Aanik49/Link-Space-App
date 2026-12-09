@@ -59,22 +59,34 @@ Not in Milestone 2: item detail screen, editing, delete, search, in-app "add" bu
 - Database v3: `collections.coverPath` (migration 2 to 3, existing data kept). New item type ARTICLE (set from `og:type=article`).
 - Not in Milestone 3: reminders UI, Revisit, trash or undo, full-text search across file contents.
 
-### Milestone 4: Revisit and portability
-Revisit logic, reminders with WorkManager and notifications, import and export.
+### Milestone 4: Search and rediscovery (done, see test status below)
+- Global Search screen (search icon on Home): titles, URLs, domains, site names, descriptions, notes, tags and collection names. Offline, Room-backed, debounced, paged by a growing window, query kept across navigation and process death. Clear button, result count, loading, error and empty states with a Clear filters action. Suggestions (your tags, collections, sources) while the box is empty.
+- Filters (combine freely): content type, collection, tags, favorites, archive (hide, include, only), date saved (7 days, 30 days, year), source domain. Sorts: recently saved, oldest, A to Z, recently opened, recently modified.
+- Recently opened: `lastOpenedAt` is written when an item is opened, at most once a minute per item.
+- Revisit tab: On This Day, Forgotten saves (period 7, 14, 30, 60 or 90 days, default 30), Recently opened, Remind me, Weekly recap (saved and opened in the last 7 days, most-used collections, content types). Real database data only.
+- Reminders: Tomorrow, In 3 days, In 7 days (at your preferred time), or a custom date and time. Edit, cancel, mark done. WorkManager schedules them. They are re-queued after reboot, app update, clock or time zone change. Tapping the notification opens the item.
+- Reminders and Revisit settings (Profile, or the gear on Revisit): notifications on or off, forgotten period, daily nudge, weekly recap (Sundays), preferred time, quiet hours.
+- Database v4: `reminders.notifiedAt`, indexes on `updatedAt`, `domain`, `type`, `isArchived` (migration 3 to 4, data kept).
+- Not in Milestone 4: recent searches (privacy), full-text index, import and export, Browser screen paging.
 
-### Milestone 5 (optional, later)
+### Milestone 5: Portability
+Import and export.
+
+### Milestone 6 (optional, later)
 Google sign-in and cloud sync, using the `sync_operations` outbox table.
 
 ## Test status
-- Unit tests (JVM, `./gradlew testDebugUnitTest`): 56 pass. Milestone 3 adds `LibraryQueryTest` (filter, sort, search, scope keys) and an `og:type` parser test.
-- Device tests (`./gradlew connectedDebugAndroidTest`): 11 pass on a Samsung phone. `LibraryRepositoryTest` runs the real repositories on an in-memory Room database: create, edit and delete a collection (items kept), one item in many collections, remove from a collection, edit and delete an item, archive and restore, favorite and unfavorite, add and remove tags, smart-collection counts.
+- Unit tests (JVM, `./gradlew testDebugUnitTest`): all pass (56 earlier plus Milestone 4 `RevisitLogicTest` and `SearchSqlTest`). Milestone 3 adds `LibraryQueryTest` (filter, sort, search, scope keys) and an `og:type` parser test.
+- Device tests (`./gradlew connectedDebugAndroidTest`): 28 pass on a Samsung phone (11 library plus 17 in `Milestone4Test`: search by title, URL, domain, note, tag, collection; combined filters; sorting; window limit; recently opened debounce; On This Day; forgotten period; weekly counts; reminder set, replace, cancel, done and WorkManager state; reschedule after restart; processor with a fake notifier incl. quiet hours and notifications off; preferences across restart). Library test, earlier: `LibraryRepositoryTest` runs the real repositories on an in-memory Room database: create, edit and delete a collection (items kept), one item in many collections, remove from a collection, edit and delete an item, archive and restore, favorite and unfavorite, add and remove tags, smart-collection counts.
 - A device test run uninstalls the app and wipes its data. Back up first (see `ARCHITECTURE.md`, Device tests) or use an emulator.
-- Checked by hand on a phone: v2 to v3 upgrade over real data, Home, Inbox, Collections, a collection page, item details, the Add sheet.
-- Not checked by hand: PDF import through the Add sheet, collection cover picking, bulk selection actions, grid/list preference across restart. They are covered only by the manual steps in the milestone report.
+- Checked by hand on a phone: v3 to v4 upgrade over real data (app starts, data kept, search icon shown); v2 to v3 upgrade over real data, Home, Inbox, Collections, a collection page, item details, the Add sheet.
+- Not checked by hand: the Search, Revisit and Settings screens on the phone, the real Android 13 permission dialog, a real notification arriving, reboot rescheduling. Also not checked by hand: PDF import through the Add sheet, collection cover picking, bulk selection actions, grid/list preference across restart. They are covered only by the manual steps in the milestone report.
 
 ## Known limits
-- Search is in memory over the whole library (title, URL, domain, site, description, note, tags, collection names). Fine for thousands of items, not for hundreds of thousands.
+- Global Search uses SQL `LIKE '%word%'`, which cannot use an index, so it scans the filtered rows. Fine for tens of thousands of items. There is no full-text index. The Browser screen (Inbox, collections) still searches in memory.
+- Reminder timing is inexact: WorkManager and Doze can delay a notification by minutes. No exact alarms (they need a special permission).
+- One open reminder per item. The weekly recap is a rolling 7 days, sent on Sundays.
+- Android 13 and later need the notification permission. If refused, reminders are saved but nothing shows; Settings and the item page say so.
 - Delete is permanent and asks first. There is no trash or undo yet.
 - Each opening of the Add sheet keeps a small ViewModel in the activity store until the app process ends.
 - Remote metadata cannot be fetched through a device-level HTTP proxy with the DNS guard bypassed. The HTTPS-only and public-host rules still apply.
-- Reminder status is shown read-only. Creating reminders belongs to Milestone 4.

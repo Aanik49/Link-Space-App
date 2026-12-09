@@ -3,7 +3,7 @@ package com.linkspace.app.domain.library
 import com.linkspace.app.domain.model.ItemType
 import com.linkspace.app.domain.model.LibraryItem
 
-enum class ContentFilter(private val types: Set<ItemType>?) {
+enum class ContentFilter(val itemTypes: Set<ItemType>?) {
     ALL(null),
     LINKS(setOf(ItemType.LINK, ItemType.SOCIAL)),
     VIDEOS(setOf(ItemType.YOUTUBE)),
@@ -12,7 +12,7 @@ enum class ContentFilter(private val types: Set<ItemType>?) {
     PDFS(setOf(ItemType.PDF)),
     NOTES(setOf(ItemType.NOTE));
 
-    fun matches(type: ItemType) = types == null || type in types
+    fun matches(type: ItemType) = itemTypes == null || type in itemTypes
 }
 
 enum class SortOrder { RECENTLY_SAVED, OLDEST, ALPHABETICAL, RECENTLY_OPENED, RECENTLY_MODIFIED }

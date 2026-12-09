@@ -5,7 +5,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.linkspace.app.R
 import com.linkspace.app.data.repository.ItemRepository
+import com.linkspace.app.data.preferences.UserPreferencesRepository
 import com.linkspace.app.data.repository.LibraryRepository
+import com.linkspace.app.data.repository.ReminderRepository
 import com.linkspace.app.data.repository.SaveRepository
 import com.linkspace.app.domain.model.CollectionSummary
 import com.linkspace.app.domain.model.ItemDetail
@@ -16,6 +18,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -32,6 +35,8 @@ class ItemDetailViewModel @Inject constructor(
     library: LibraryRepository,
     private val items: ItemRepository,
     private val saveRepository: SaveRepository,
+    private val reminders: ReminderRepository,
+    preferences: UserPreferencesRepository,
 ) : ViewModel() {
     val id: String = checkNotNull(handle.get<String>("id"))
 
@@ -49,6 +54,28 @@ class ItemDetailViewModel @Inject constructor(
         SharingStarted.Eagerly,
         library.peek(id)?.let { DetailState.Ready(ItemDetail(it, emptyList()), emptyList(), emptyList()) } ?: DetailState.Loading,
     )
+
+    val reminderMinute: StateFlow<Int> = preferences.preferences.map { it.reminderMinute }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, 9 * 60)
+    val notificationsEnabled: StateFlow<Boolean> = preferences.preferences.map { it.notificationsEnabled }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
+    init {
+        // Opening the page counts as opening the item. The repository ignores repeats within a minute.
+        markOpened()
+    }
+
+    fun setReminder(at: Long) {
+        viewModelScope.launch {
+            val ok = try { reminders.set(id, at) } catch (e: CancellationException) { throw e } catch (_: Exception) { false }
+            _messages.tryEmit(if (ok) R.string.reminder_saved else R.string.reminder_past)
+        }
+    }
+    fun cancelReminder(reminderId: String) = guarded {
+        reminders.cancel(reminderId)
+        _messages.tryEmit(R.string.reminder_cancelled)
+    }
+    fun completeReminder(reminderId: String) = guarded { reminders.markDone(reminderId) }
 
     fun setFavorite(value: Boolean) = guarded { items.setFavorite(listOf(id), value) }
     fun setArchived(value: Boolean) = guarded { items.setArchived(listOf(id), value) }

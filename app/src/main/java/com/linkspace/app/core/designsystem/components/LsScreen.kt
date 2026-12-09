@@ -41,10 +41,14 @@ fun <T> LsListScreen(
     empty: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    headerAction: (@Composable () -> Unit)? = null,
     content: @Composable (items: List<T>) -> Unit,
 ) {
     Column(modifier.fillMaxSize().padding(horizontal = Spacing.screen).padding(top = Spacing.screen)) {
-        LsScreenHeader(title = title, subtitle = subtitle)
+        androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.Top) {
+            LsScreenHeader(title = title, subtitle = subtitle, modifier = Modifier.weight(1f))
+            headerAction?.invoke()
+        }
         when (state) {
             ListUiState.Loading -> LsLoadingState()
             ListUiState.Empty -> empty()

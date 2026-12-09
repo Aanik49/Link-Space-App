@@ -289,4 +289,127 @@
     <string name="action_failed">Something went wrong. Please try again.</string>
     <string name="add_note_empty">Write something in the note first.</string>
     <string name="add_files_none">Choose at least one file.</string>
+
+    <!-- Notifications -->
+    <string name="channel_reminders">Item reminders</string>
+    <string name="channel_reminders_description">A notification when a reminder you set for a saved item is due.</string>
+    <string name="channel_digest">Daily nudge and weekly recap</string>
+    <string name="channel_digest_description">Optional summaries of what to revisit and what you saved.</string>
+    <string name="notification_reminder_title">Reminder</string>
+    <string name="notification_daily_title">Worth a look today</string>
+    <string name="notification_weekly_title">Your week in LinkSpace</string>
+    <string name="notification_weekly_text">You saved %1$d and opened %2$d items in the last 7 days.</string>
+    <plurals name="notification_part_due">
+        <item quantity="one">%d reminder is due</item>
+        <item quantity="other">%d reminders are due</item>
+    </plurals>
+    <plurals name="notification_part_on_this_day">
+        <item quantity="one">%d save from this day in past years</item>
+        <item quantity="other">%d saves from this day in past years</item>
+    </plurals>
+    <plurals name="notification_part_forgotten">
+        <item quantity="one">%d forgotten save</item>
+        <item quantity="other">%d forgotten saves</item>
+    </plurals>
+
+    <string name="search_global_placeholder">Search titles, links, notes, tags</string>
+    <plurals name="search_result_count">
+        <item quantity="one">%d result</item>
+        <item quantity="other">%d results</item>
+    </plurals>
+    <string name="search_clear_filters">Clear filters</string>
+    <string name="search_filter_type">Type</string>
+    <string name="search_filter_collection">Collection</string>
+    <string name="search_filter_tags">Tags</string>
+    <string name="search_filter_favorites">Favorites</string>
+    <string name="search_filter_archived">Archived</string>
+    <string name="search_filter_date">Date saved</string>
+    <string name="search_filter_source">Source</string>
+    <string name="search_filter_with_count">%1$s · %2$d</string>
+    <string name="search_hint">Search works offline. Type, or pick a filter.</string>
+    <string name="search_suggest_tags">Tags</string>
+    <string name="search_suggest_collections">Collections</string>
+    <string name="search_suggest_sources">Sources</string>
+    <string name="search_no_sources">No sources yet</string>
+    <string name="search_any">Any</string>
+    <string name="date_any">Any time</string>
+    <string name="date_week">Last 7 days</string>
+    <string name="date_month">Last 30 days</string>
+    <string name="date_year">Last year</string>
+    <string name="archive_hide">Hide archived</string>
+    <string name="archive_include">Include archived</string>
+    <string name="archive_only">Archived only</string>
+
+    <string name="revisit_settings">Revisit settings</string>
+    <string name="revisit_remind">Remind me</string>
+    <string name="revisit_remind_empty">No reminders set. Open an item to add one.</string>
+    <string name="revisit_on_this_day">On this day</string>
+    <string name="revisit_on_this_day_empty">Nothing saved on this date in earlier years.</string>
+    <string name="revisit_forgotten">Forgotten saves</string>
+    <string name="revisit_forgotten_empty">Nothing left unopened for %1$d days.</string>
+    <plurals name="revisit_forgotten_subtitle">
+        <item quantity="one">%1$d item not opened in %2$d days</item>
+        <item quantity="other">%1$d items not opened in %2$d days</item>
+    </plurals>
+    <string name="revisit_change_period">Change period</string>
+    <string name="revisit_recent">Recently opened</string>
+    <string name="revisit_recent_empty">Items you open will show up here.</string>
+    <string name="revisit_recap">Weekly recap</string>
+    <string name="revisit_recap_subtitle">Last 7 days</string>
+    <string name="revisit_recap_empty">No activity in the last 7 days.</string>
+    <string name="revisit_recap_saved">Saved</string>
+    <string name="revisit_recap_opened">Opened</string>
+    <string name="revisit_recap_collections">Most used collections</string>
+    <string name="revisit_recap_types">Content types saved</string>
+    <plurals name="revisit_recap_items">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+    <string name="revisit_reminder_due">Due %1$s</string>
+    <string name="revisit_reminder_overdue">Overdue · %1$s</string>
+
+    <string name="common_ok">OK</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="profile_reminders_entry">Reminders and Revisit</string>
+    <string name="profile_reminders_entry_body">Notifications, forgotten saves, quiet hours</string>
+
+    <string name="settings_title">Reminders and Revisit</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_notifications_body">Reminders and summaries. Turn off to silence everything from LinkSpace.</string>
+    <string name="settings_blocked">Android is blocking LinkSpace notifications. Allow them in system settings.</string>
+    <string name="settings_open_system">Open system settings</string>
+    <string name="settings_forgotten">Forgotten saves</string>
+    <string name="settings_forgotten_body">Show items you have not opened for at least:</string>
+    <plurals name="settings_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <string name="settings_daily">Daily nudge</string>
+    <string name="settings_daily_body">One notification a day when there is something to revisit.</string>
+    <string name="settings_weekly">Weekly recap</string>
+    <string name="settings_weekly_body">A summary of the last 7 days, sent on Sundays.</string>
+    <string name="settings_time">Preferred time</string>
+    <string name="settings_time_body">Used for preset reminders, the daily nudge and the recap.</string>
+    <string name="settings_quiet">Quiet hours</string>
+    <string name="settings_quiet_body">Notifications wait until quiet hours end.</string>
+    <string name="settings_quiet_from">From</string>
+    <string name="settings_quiet_to">Until</string>
+    <string name="settings_timing_note">Android may deliver reminders a few minutes late to save battery.</string>
+
+    <string name="reminder_title">Remind me</string>
+    <string name="reminder_set">Set reminder</string>
+    <string name="reminder_edit">Change</string>
+    <string name="reminder_done">Mark done</string>
+    <string name="reminder_cancel">Cancel reminder</string>
+    <string name="reminder_tomorrow">Tomorrow</string>
+    <string name="reminder_in_3_days">In 3 days</string>
+    <string name="reminder_in_7_days">In 7 days</string>
+    <string name="reminder_custom">Pick date and time</string>
+    <string name="reminder_pick_time">Pick a time</string>
+    <string name="reminder_past">Pick a time in the future.</string>
+    <string name="reminder_saved">Reminder set</string>
+    <string name="reminder_cancelled">Reminder cancelled</string>
+    <string name="reminder_off_warning">Notifications are off, so this reminder will not show.</string>
+    <string name="reminder_enable">Turn on</string>
+    <string name="search_open">Search library</string>
 </resources>

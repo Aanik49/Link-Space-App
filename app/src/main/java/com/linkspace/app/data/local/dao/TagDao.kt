@@ -42,6 +42,9 @@ interface TagDao {
     @Query("SELECT it.itemId AS itemId, t.name AS name FROM item_tag it INNER JOIN tags t ON t.id = it.tagId")
     fun observeLinks(): Flow<List<ItemTagName>>
 
+    @Query("SELECT it.itemId AS itemId, t.name AS name FROM item_tag it INNER JOIN tags t ON t.id = it.tagId WHERE it.itemId IN (:itemIds)")
+    fun observeLinksFor(itemIds: List<String>): Flow<List<ItemTagName>>
+
     @Query("DELETE FROM item_tag WHERE itemId = :itemId")
     suspend fun detachAll(itemId: String)
 

@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.work.testing.WorkManagerTestInitHelper
+import com.linkspace.app.data.work.ReminderScheduler
 import com.linkspace.app.data.files.FileImporter
 import com.linkspace.app.data.local.LinkSpaceDatabase
 import com.linkspace.app.data.repository.CollectionDraft
@@ -44,7 +46,8 @@ class LibraryRepositoryTest {
         val importer = FileImporter(context)
         val tags = TagResolver(db.tagDao())
         save = SaveRepository(db, db.savedItemDao(), db.collectionDao(), db.tagDao(), tags, importer)
-        items = ItemRepository(db, db.savedItemDao(), db.collectionDao(), db.tagDao(), tags, importer)
+        WorkManagerTestInitHelper.initializeTestWorkManager(context)
+        items = ItemRepository(db, db.savedItemDao(), db.collectionDao(), db.tagDao(), tags, importer, db.reminderDao(), ReminderScheduler(context))
         collections = CollectionRepository(db, db.collectionDao(), importer)
         library = LibraryRepository(db.savedItemDao(), db.collectionDao(), db.tagDao(), db.reminderDao())
     }

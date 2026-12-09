@@ -11,6 +11,17 @@ object Migrations {
         }
     }
 
+    /** Reminder notification state, and indexes for search filters and sorts. Existing rows keep all data. */
+    val MIGRATION_3_4 = object : Migration(3, 4) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE reminders ADD COLUMN notifiedAt INTEGER")
+            db.execSQL("CREATE INDEX IF NOT EXISTS index_saved_items_updatedAt ON saved_items (updatedAt)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS index_saved_items_domain ON saved_items (domain)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS index_saved_items_type ON saved_items (type)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS index_saved_items_isArchived ON saved_items (isArchived)")
+        }
+    }
+
     /** Adds link metadata and duplicate-detection columns. Existing rows keep all data. */
     val MIGRATION_1_2 = object : Migration(1, 2) {
         override fun migrate(db: SupportSQLiteDatabase) {

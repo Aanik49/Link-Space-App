@@ -60,9 +60,16 @@ import com.linkspace.app.feature.inbox.InboxScreen
 import com.linkspace.app.feature.onboarding.OnboardingScreen
 import com.linkspace.app.feature.profile.ProfileScreen
 import com.linkspace.app.feature.revisit.RevisitScreen
+import com.linkspace.app.feature.search.SearchScreen
+import com.linkspace.app.feature.settings.SettingsScreen
 
 @Composable
-fun LinkSpaceNavHost(startRoute: String, modifier: Modifier = Modifier) {
+fun LinkSpaceNavHost(
+    startRoute: String,
+    pendingItemId: String? = null,
+    onPendingItemHandled: () -> Unit = {},
+    modifier: Modifier = Modifier,
+) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val destination = backStackEntry?.destination
@@ -71,6 +78,13 @@ fun LinkSpaceNavHost(startRoute: String, modifier: Modifier = Modifier) {
     var adding by rememberSaveable { mutableStateOf(false) }
     var addKey by rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
     val openItem: (String) -> Unit = { navController.navigate(Routes.item(it)) }
+    // A tapped notification names an item; open it once the graph exists, never during onboarding.
+    androidx.compose.runtime.LaunchedEffect(pendingItemId) {
+        if (pendingItemId != null) {
+            if (startRoute != Routes.ONBOARDING) openItem(pendingItemId)
+            onPendingItemHandled()
+        }
+    }
     // Fixed height of the tab bar, so tab screens keep one bottom padding whether or not the bar is showing.
     val tabBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 80.dp
     val tabModifier = Modifier.background(MaterialTheme.colorScheme.background).padding(bottom = tabBottom)
@@ -145,7 +159,7 @@ fun LinkSpaceNavHost(startRoute: String, modifier: Modifier = Modifier) {
                     )
                 }
             }
-            composable(TopLevelDestination.HOME.route) { Box(tabModifier) { HomeScreen(onOpenItem = openItem) } }
+            composable(TopLevelDestination.HOME.route) { Box(tabModifier) { HomeScreen(onOpenItem = openItem, onOpenSearch = { navController.navigate(Routes.SEARCH) }) } }
             composable(TopLevelDestination.INBOX.route) { Box(tabModifier) { InboxScreen(onOpenItem = openItem) } }
             composable(TopLevelDestination.COLLECTIONS.route) {
                 Box(tabModifier) { CollectionsScreen(onOpenScope = { navController.navigate(Routes.browse(it)) }) }
@@ -174,8 +188,21 @@ fun LinkSpaceNavHost(startRoute: String, modifier: Modifier = Modifier) {
             ) {
                 ItemDetailScreen(onBack = { navController.popBackStack() }, modifier = Modifier.background(MaterialTheme.colorScheme.background).navigationBarsPadding())
             }
-            composable(TopLevelDestination.REVISIT.route) { Box(tabModifier) { RevisitScreen() } }
-            composable(TopLevelDestination.PROFILE.route) { Box(tabModifier) { ProfileScreen() } }
+            composable(Routes.SEARCH, enterTransition = pushIn, popExitTransition = pushOut) {
+                SearchScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenItem = openItem,
+                    modifier = Modifier.background(MaterialTheme.colorScheme.background).navigationBarsPadding(),
+                )
+            }
+            composable(Routes.SETTINGS, enterTransition = pushIn, popExitTransition = pushOut) {
+                SettingsScreen(
+                    onBack = { navController.popBackStack() },
+                    modifier = Modifier.background(MaterialTheme.colorScheme.background).navigationBarsPadding(),
+                )
+            }
+            composable(TopLevelDestination.REVISIT.route) { Box(tabModifier) { RevisitScreen(onOpenItem = openItem, onOpenSettings = { navController.navigate(Routes.SETTINGS) }) } }
+            composable(TopLevelDestination.PROFILE.route) { Box(tabModifier) { ProfileScreen(onOpenSettings = { navController.navigate(Routes.SETTINGS) }) } }
         }
     }
 

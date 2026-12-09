@@ -20,4 +20,19 @@ data class UserPreferences(
     val themeMode: ThemeMode = ThemeMode.DARK,
     val onboardingCompleted: Boolean = false,
     val viewMode: ViewMode = ViewMode.GRID,
-)
+    val forgottenDays: Int = DEFAULT_FORGOTTEN_DAYS,
+    /** Master switch for every notification LinkSpace posts. Android's own permission still applies on top. */
+    val notificationsEnabled: Boolean = true,
+    val dailyNudge: Boolean = false,
+    val weeklyRecap: Boolean = false,
+    /** Preferred time for reminders set with a preset, and for the daily and weekly notifications. */
+    val reminderMinute: Int = 9 * 60,
+    val quietHoursEnabled: Boolean = false,
+    val quietStartMinute: Int = 22 * 60,
+    val quietEndMinute: Int = 7 * 60,
+) {
+    companion object {
+        const val DEFAULT_FORGOTTEN_DAYS = 30
+        val FORGOTTEN_DAY_OPTIONS = listOf(7, 14, 30, 60, 90)
+    }
+}

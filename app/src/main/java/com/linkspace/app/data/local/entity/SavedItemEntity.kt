@@ -20,6 +20,10 @@ import com.linkspace.app.domain.model.MetadataStatus
         Index("url"),
         Index("normalizedUrl"),
         Index("metadataStatus"),
+        Index("updatedAt"),
+        Index("domain"),
+        Index("type"),
+        Index("isArchived"),
     ],
 )
 data class SavedItemEntity(

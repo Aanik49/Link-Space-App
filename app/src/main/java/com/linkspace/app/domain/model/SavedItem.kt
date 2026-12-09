@@ -40,7 +40,7 @@ data class LibraryItem(
     val collections: List<CollectionRef>,
 )
 
-data class ReminderInfo(val remindAt: Long, val isDone: Boolean)
+data class ReminderInfo(val id: String, val remindAt: Long, val isDone: Boolean)
 
 data class ItemDetail(val library: LibraryItem, val reminders: List<ReminderInfo>)
 
@@ -95,3 +95,6 @@ data class SaveOptions(
     val note: String? = null,
     val favorite: Boolean = false,
 )
+
+/** An open reminder with the item it belongs to. */
+data class ReminderEntry(val reminderId: String, val remindAt: Long, val item: SavedItem)

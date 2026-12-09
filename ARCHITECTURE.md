@@ -90,11 +90,29 @@ adb push backup.tar /data/local/tmp/ls_bk.tar
 adb shell "run-as com.linkspace.app tar xf /data/local/tmp/ls_bk.tar"
 ```
 
+## Search and rediscovery (Milestone 4)
+
+Flow is the same: Compose screen, ViewModel, repository, DAO. Search, Revisit and Settings never touch Room directly.
+
+- **Search.** `SearchSql` (pure Kotlin, `data/local/search`) builds one SQL string from a `SearchRequest` (query, `SearchFilters`, `SortOrder`, `limit`). Values are always bound as arguments. Every search word must match one of: title, URL, domain, site, description, note, a tag name or a collection name. Filters combine with AND: content type, collection, tags (all must match), favorite, archive (hide, include, only), date saved, source domain. `SavedItemDao.search` is a `@RawQuery` that observes the five tables it reads, so results refresh when data changes. `SearchRepository` wraps it. `SearchViewModel` debounces typing by 200 ms and keeps the query in `SavedStateHandle`, so it survives process death and navigating away.
+- **Paging.** The result list is a growing `LIMIT` window (60, then +60 near the end of the list, capped at 900, under SQLite's 999 bind limit). The full library is never loaded. A separate `COUNT(*)` gives the result count.
+- **Indexes.** v4 adds `updatedAt`, `domain`, `type`, `isArchived` to the existing ones. `LIKE '%word%'` cannot use an index, so there is no index for text; the structured filters narrow rows first. There is no FTS table. Fine for tens of thousands of items.
+- **Recent searches.** Not stored, by decision: a list of what you searched for is private data with little value. Suggestions come from your own tags, collections and sources instead.
+- **Recently opened.** `ItemRepository.markOpened` writes `lastOpenedAt` through a conditional UPDATE (`lastOpenedAt IS NULL OR lastOpenedAt < now - 60 s`), so repeat calls inside a minute cost no write and no recomposition. The detail page calls it once when it opens, and the Open button calls it.
+- **Revisit.** `RevisitRepository.observe` combines small limited queries (10 rows each): On This Day (same month and day, earlier years, using device time zone), Forgotten saves (not archived, last activity older than N days, N from settings), Recently opened, Remind me (pending reminders), Weekly recap (counts of saved and opened items in the last 7 days, most-used collections, content types). All numbers come from Room.
+- **Reminders.** One open reminder per item (setting a new time replaces the old one). `ReminderRepository` writes the row and enqueues unique WorkManager work `reminder-<id>` with an initial delay. `ReminderWorker` runs `ReminderProcessor`: skips done, already-notified or notifications-off reminders, defers to the end of quiet hours, otherwise posts and stamps `notifiedAt`. WorkManager timing is inexact: Doze can delay delivery by minutes. Exact alarms are not used (they need a special permission).
+- **Digest.** One unique work `digest` runs at the next preferred time. `DigestProcessor` posts the daily nudge only when something is worth showing, and the weekly recap on Sundays only when there was activity, then plans the next run. The recap is a rolling 7 days.
+- **Reboot and time changes.** `RescheduleReceiver` (BOOT_COMPLETED, MY_PACKAGE_REPLACED, TIME_SET, TIMEZONE_CHANGED) and `LinkSpaceApp.onCreate` call `ReminderRepository.rescheduleAll()`. It re-enqueues every open, un-notified reminder, so nothing fires twice.
+- **Notifications.** `Notifier` is an interface (`AndroidNotifier` in production, a fake in tests). Channels: `reminders` (default importance) and `digest` (low). `POST_NOTIFICATIONS` is requested only after the user turns notifications on in settings or sets a reminder. If Android blocks them, Settings shows it and links to system settings. A tapped notification opens the item (`item_id` extra, handled in `MainActivity`).
+- **Settings** (`UserPreferencesRepository`, DataStore): forgotten days (7, 14, 30, 60, 90; default 30), notifications on or off, daily nudge, weekly recap, preferred time (default 09:00), quiet hours (default 22:00 to 07:00, off). Every notification setting re-plans the digest.
+- Database version 4: `reminders.notifiedAt`, four indexes (`MIGRATION_3_4`). Existing data is kept.
+- Still in memory: the Browser screen (Inbox, smart and user collections) keeps its M3 in-memory search. Global Search is the paged one.
+
 ## Strings and i18n
 
 All user-visible text lives in `res/values/strings.xml`. Add `values-xx/strings.xml` to add a language.
 
 ## Not built yet
 
-Firebase, sign-in, sync, notifications, reminders UI, Revisit, trash.
+Firebase, sign-in, sync, import and export, trash.
 No ads, billing, premium or AI code or dependencies, by decision.
