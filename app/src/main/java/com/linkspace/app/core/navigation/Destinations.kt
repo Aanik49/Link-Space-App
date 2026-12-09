@@ -21,6 +21,8 @@ object Routes {
     const val ITEM = "item/{id}"
     const val SEARCH = "search"
     const val SETTINGS = "settings"
+    const val DATA = "data"
+    const val PRIVACY = "privacy"
 
     fun browse(scope: com.linkspace.app.domain.model.LibraryScope) = "browse/${android.net.Uri.encode(scope.key)}"
     fun item(id: String) = "item/$id"

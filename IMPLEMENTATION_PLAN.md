@@ -78,11 +78,16 @@ Not in Milestone 2: item detail screen, editing, delete, search, in-app "add" bu
 - Rules: `firebase/firestore.rules`, `firebase/storage.rules`.
 - Database v5. Not in Milestone 5: synced preferences (`settings/preferences`), avatar upload, collection cover sync, realtime listeners, a local "delete this device's library" option, thumbnail upload (web thumbnails are links).
 
-### Milestone 6: Portability
-Import and export.
+### Milestone 6: Data export, import, privacy and security (built, device tests pass, screens not yet looked at on the phone)
+- Profile, Settings and the Profile Privacy section lead to **Data management**: storage usage in four separate kinds (records, original files, thumbnail cache, temporary files), Export library (JSON), Export item list (CSV), Import backup, Clear cached thumbnails, Clear temporary files, cloud backup status with sign out and Delete account and cloud data, Privacy Policy, Delete local library.
+- Export and import use the Storage Access Framework only (no storage permission). Export streams to the chosen file, shows progress, can be cancelled and removes a partial file. Import validates, shows a preview (add, skip, duplicates, rejected records and why, ignored fields), asks for confirmation, then writes in one transaction. Existing data is never overwritten. Format and rules: `IMPORT_EXPORT_FORMAT.md`.
+- Delete local library: checkbox plus button; says what happens when signed in (the removal reaches the cloud at the next sync). Cloud account deletion is verified before the account is removed.
+- In-app Privacy Policy (`strings.xml`), `PRIVACY.md` (developer notes and the Play checklist), `SECURITY_REVIEW.md`, `DATABASE_SCHEMA.md`.
+- Android Auto Backup and device transfer switched off (`allowBackup="false"`, `data_extraction_rules.xml`).
+- Not in Milestone 6: file bytes in backups (images and PDFs are not exported), importing CSV, encrypted backups, database encryption, a server-side recursive cloud delete (needs Blaze), trash or undo.
 
 ### Milestone 7 (optional, later)
-Google sign-in and cloud sync, using the `sync_operations` outbox table.
+Ideas: encrypted backups, attachments inside backups, file sync when a paid Firebase plan is chosen.
 
 ## Test status
 - Unit tests (JVM, `./gradlew testDebugUnitTest`): all pass (56 earlier plus Milestone 4 `RevisitLogicTest` and `SearchSqlTest`). Milestone 3 adds `LibraryQueryTest` (filter, sort, search, scope keys) and an `og:type` parser test.
@@ -96,6 +101,13 @@ Google sign-in and cloud sync, using the `sync_operations` outbox table.
 - Device (fake in-memory cloud, two simulated devices, real Room): 18 `SyncTest` cases pass: guest queues nothing; initial upload keeps ids, tags, collections and memberships; restore on a second device; nothing is echoed back; offline edit waits then syncs; newest edit wins; deletion propagates and an old device cannot restore an item; delete queued offline is not undone by a pull; merge dedupes links and collections and keeps local records; interrupted upload resumes without duplicates; failed uploads retry; PDF upload and restore; oversize file stays local; reminders sync; sign-out keeps the library; v4 to v5 migration checked on real phone data.
 - Verified on a real phone with real Firebase (free plan): Google sign-in, first upload (5 text items in Firestore under `users/{uid}`), "up to date" status. Firestore rules published by hand in the console. Storage not enabled (needs Blaze).
 - NOT verified: restore on a second device, Storage, App Check enforcement, Crashlytics, account deletion; earlier note: anything against real Firebase (Google sign-in, Firestore and Storage calls, App Check, Crashlytics, account deletion), because no `google-services.json` exists. The Firebase classes compile but have never run. The Firestore rules were written and have a test file (`firebase/rules-tests`) but were not run: the emulator needs a download that was not allowed here. Restore on a real second device is untested.
+
+## Milestone 6 test status
+- JVM: `BackupParserTest` (23 cases) passes: valid file, relationships, defaults, Unicode round trip, BOM, invalid JSON, wrong format, broken UTF-8, newer and unsupported schema, the upgrade mechanism (made-up step), unknown fields reported, truncated or edited file, unsafe ids and URLs, unknown type, duplicate ids, orphan relations, oversize text, file over the size limit, deep nesting, attachment path never used, CSV escaping, Unicode and formula guard.
+- Device (real Room in memory, private temp folders): 15 `Milestone6Test` cases pass: JSON export content, CSV export, 5,000-item export, restore with relationships, importing twice adds nothing and overwrites nothing, same link under another id is a duplicate and names merge, id held by a deleted record, preview changes nothing, invalid JSON and unsupported schema leave the library untouched, an interrupted import rolls back, imports queue for the cloud only while signed in, cache clearing keeps records and original files, guest library deletion keeps settings, signed-in deletion queues cloud removal, export and import without network.
+- Whole device suite on the Samsung phone: 62 pass (11 library, 17 Milestone 4, 15 Milestone 6, 19 sync).
+- Lint: no errors (66 warnings, the same kinds as before). Debug build succeeds.
+- NOT done: looking at the new screens on the phone (it was locked), real SAF picker round trip by hand, real cloud account deletion, a 100,000-item import on a device, release build re-check.
 
 ## Known limits
 - Global Search uses SQL `LIKE '%word%'`, which cannot use an index, so it scans the filtered rows. Fine for tens of thousands of items. There is no full-text index. The Browser screen (Inbox, collections) still searches in memory.

@@ -16,6 +16,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.NotificationsActive
+import androidx.compose.material.icons.outlined.PrivacyTip
+import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -52,7 +54,7 @@ import com.linkspace.app.domain.model.ThemeMode
 import com.linkspace.app.domain.model.ViewMode
 
 @Composable
-fun ProfileScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier, viewModel: ProfileViewModel = hiltViewModel()) {
+fun ProfileScreen(onOpenSettings: () -> Unit, onOpenData: () -> Unit, onOpenPrivacy: () -> Unit, modifier: Modifier = Modifier, viewModel: ProfileViewModel = hiltViewModel()) {
     val prefs by viewModel.uiState.collectAsStateWithLifecycle()
     val stats by viewModel.stats.collectAsStateWithLifecycle()
     var confirm by remember { mutableStateOf<Confirm?>(null) }
@@ -109,7 +111,19 @@ fun ProfileScreen(onOpenSettings: () -> Unit, modifier: Modifier = Modifier, vie
         }
 
         SectionLabel(stringResource(R.string.profile_section_privacy))
-        SettingGroup { CrashReportsRow() }
+        SettingGroup {
+            SettingRow(
+                Icons.Outlined.Storage, stringResource(R.string.data_title), subtitle = stringResource(R.string.data_entry_body),
+                onClick = onOpenData, tint = AccentBlue,
+            )
+            RowDivider()
+            SettingRow(
+                Icons.Outlined.PrivacyTip, stringResource(R.string.data_privacy_policy), subtitle = stringResource(R.string.data_privacy_policy_body),
+                onClick = onOpenPrivacy, tint = LinkSpaceTheme.colors.success,
+            )
+            RowDivider()
+            CrashReportsRow()
+        }
 
         AccountActions(onConfirm = { confirm = it })
 

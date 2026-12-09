@@ -110,6 +110,12 @@ class SyncRepository @Inject constructor(
         } catch (e: CloudException) {
             return DeleteAccountResult.Failed(e.message ?: "Could not delete cloud data")
         }
+        // Check that the cloud really is empty before the account (and with it the access to retry) is removed.
+        try {
+            if (store.libraryExists(uid)) return DeleteAccountResult.Failed("Some cloud data could not be removed. Try again.")
+        } catch (e: CloudException) {
+            return DeleteAccountResult.Failed(e.message ?: "Could not check the cloud data")
+        }
         val result = auth.deleteAccount()
         if (result is DeleteAccountResult.Done) engine.resetState()
         return result

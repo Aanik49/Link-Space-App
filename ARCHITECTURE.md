@@ -133,11 +133,27 @@ Profile UI -> AccountViewModel -> SyncRepository (state machine) -> SyncEngine -
 - **Crash reports** are opt-in (Profile) and only when configured.
 - Database v5: `sync_operations` redefined, `sync_meta` added, `reminders.updatedAt` added (`MIGRATION_4_5`).
 
+## Data portability and privacy (Milestone 6)
+
+```
+DataManagementScreen -> DataManagementViewModel -> BackupRepository (export, preview, import)
+                                                -> LocalDataRepository (usage, clear caches, delete library)
+                                                -> BackupDao (export reads, import lookups and inserts, wipe)
+```
+
+- **Export** (`BackupRepository.exportTo`) streams UTF-8 JSON or CSV to an `OutputStream`: items in keyset pages of 500 (`createdAt`, `id`), then the small tables. A `counts` footer records what was written. `export(uri, ...)` wraps it for the SAF document and deletes the partial file on failure or cancel. See `IMPORT_EXPORT_FORMAT.md`.
+- **Import** has two phases that share one function, `resolve`: `preview` reads the file (`BackupParser`: limits, strict UTF-8, validation, upgrade steps) and counts what would happen; `import` repeats `resolve` inside `db.withTransaction` and inserts with `OR IGNORE`, so the preview and the result cannot differ and the library is never half-changed. Records already present are skipped, never overwritten; collections and tags are matched by id or name; relations are only added for items that were added.
+- **Local data.** `LocalDataRepository.usage` measures the database, `files/items` and `files/covers` (original files), `cache/thumbnails` (Coil's disk cache, fixed in `LinkSpaceApp.newImageLoader`), and the rest of `cache/` (temporary). Clearing the last two cannot reach the first two. `deleteLibrary` deletes rows in one transaction, cancels reminders, removes `items/` and `covers/` and clears thumbnails. Settings stay. Sync triggers see the deletions, so while signed in the removal reaches the cloud.
+- **Account deletion** (unchanged flow, one new check): fresh sign-in, delete cloud documents (and files when `fileSync` is on), verify the library is gone, delete the Firebase account.
+- **Android backup** is off (`allowBackup="false"` and `data_extraction_rules.xml`).
+- **Privacy text** is `strings.xml` (`privacy_*`), shown by `PrivacyPolicyScreen`. `PRIVACY.md` lists what the policy may claim. Security findings and open risks: `SECURITY_REVIEW.md`.
+- Routes: `Routes.DATA`, `Routes.PRIVACY`. No new table, database version still 5. JVM tests use the `org.json` test dependency because Android's copy is stubbed in unit tests.
+
 ## Strings and i18n
 
 All user-visible text lives in `res/values/strings.xml`. Add `values-xx/strings.xml` to add a language.
 
 ## Not built yet
 
-Import and export, trash, synced preferences, collection cover sync, realtime listeners.
+Trash and undo, encrypted backups, files inside backups, CSV import, synced preferences, collection cover sync, realtime listeners.
 No ads, billing, premium or AI code or dependencies, by decision.

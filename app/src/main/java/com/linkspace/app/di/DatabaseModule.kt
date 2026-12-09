@@ -31,4 +31,5 @@ object DatabaseModule {
     @Provides fun provideTagDao(db: LinkSpaceDatabase): TagDao = db.tagDao()
     @Provides fun provideReminderDao(db: LinkSpaceDatabase): ReminderDao = db.reminderDao()
     @Provides fun provideSyncDao(db: LinkSpaceDatabase): SyncDao = db.syncDao()
+    @Provides fun provideBackupDao(db: LinkSpaceDatabase): com.linkspace.app.data.local.dao.BackupDao = db.backupDao()
 }

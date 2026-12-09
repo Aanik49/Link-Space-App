@@ -14,6 +14,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import dagger.hilt.android.HiltAndroidApp
 import okhttp3.OkHttpClient
+import okio.Path.Companion.toOkioPath
 import javax.inject.Inject
 
 @HiltAndroidApp
@@ -57,6 +58,13 @@ class LinkSpaceApp : Application(), SingletonImageLoader.Factory {
                         },
                     ),
                 )
+            }
+            // A fixed folder, so Data Management can show its size and clear it without touching anything else.
+            .diskCache {
+                coil3.disk.DiskCache.Builder()
+                    .directory(java.io.File(context.cacheDir, com.linkspace.app.data.backup.LocalDataRepository.THUMBNAIL_DIR).toOkioPath())
+                    .maxSizeBytes(100L * 1024 * 1024)
+                    .build()
             }
             .build()
 }

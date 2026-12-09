@@ -52,6 +52,8 @@ import com.linkspace.app.domain.model.LibraryScope
 import com.linkspace.app.feature.add.AddItemSheet
 import com.linkspace.app.feature.add.AddItemViewModel
 import com.linkspace.app.feature.browser.BrowserScreen
+import com.linkspace.app.feature.data.DataManagementScreen
+import com.linkspace.app.feature.data.PrivacyPolicyScreen
 import com.linkspace.app.feature.detail.ItemDetailScreen
 import com.linkspace.app.feature.library.titleFor
 import com.linkspace.app.feature.collections.CollectionsScreen
@@ -198,11 +200,26 @@ fun LinkSpaceNavHost(
             composable(Routes.SETTINGS, enterTransition = pushIn, popExitTransition = pushOut) {
                 SettingsScreen(
                     onBack = { navController.popBackStack() },
+                    onOpenData = { navController.navigate(Routes.DATA) },
+                    onOpenPrivacy = { navController.navigate(Routes.PRIVACY) },
+                    modifier = Modifier.background(MaterialTheme.colorScheme.background).navigationBarsPadding(),
+                )
+            }
+            composable(Routes.DATA, enterTransition = pushIn, popExitTransition = pushOut) {
+                DataManagementScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenPrivacy = { navController.navigate(Routes.PRIVACY) },
+                    modifier = Modifier.background(MaterialTheme.colorScheme.background).navigationBarsPadding(),
+                )
+            }
+            composable(Routes.PRIVACY, enterTransition = pushIn, popExitTransition = pushOut) {
+                PrivacyPolicyScreen(
+                    onBack = { navController.popBackStack() },
                     modifier = Modifier.background(MaterialTheme.colorScheme.background).navigationBarsPadding(),
                 )
             }
             composable(TopLevelDestination.REVISIT.route) { Box(tabModifier) { RevisitScreen(onOpenItem = openItem, onOpenSettings = { navController.navigate(Routes.SETTINGS) }) } }
-            composable(TopLevelDestination.PROFILE.route) { Box(tabModifier) { ProfileScreen(onOpenSettings = { navController.navigate(Routes.SETTINGS) }) } }
+            composable(TopLevelDestination.PROFILE.route) { Box(tabModifier) { ProfileScreen(onOpenSettings = { navController.navigate(Routes.SETTINGS) }, onOpenData = { navController.navigate(Routes.DATA) }, onOpenPrivacy = { navController.navigate(Routes.PRIVACY) }) } }
         }
     }
 

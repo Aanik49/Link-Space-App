@@ -59,7 +59,7 @@ private tailrec fun Context.activity(): Activity? = when (this) {
 enum class Confirm { SignOut, Delete }
 
 @Composable
-private fun Messages(ui: AccountUiState, viewModel: AccountViewModel) {
+internal fun Messages(ui: AccountUiState, viewModel: AccountViewModel) {
     val context = LocalContext.current
     LaunchedEffect(ui.messageRes, ui.messageText) {
         val text = ui.messageText ?: ui.messageRes?.let(context::getString)

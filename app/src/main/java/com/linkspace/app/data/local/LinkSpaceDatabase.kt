@@ -3,6 +3,7 @@ package com.linkspace.app.data.local
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import com.linkspace.app.data.local.dao.BackupDao
 import com.linkspace.app.data.local.dao.CollectionDao
 import com.linkspace.app.data.local.dao.ReminderDao
 import com.linkspace.app.data.local.dao.SavedItemDao
@@ -38,6 +39,7 @@ abstract class LinkSpaceDatabase : RoomDatabase() {
     abstract fun tagDao(): TagDao
     abstract fun reminderDao(): ReminderDao
     abstract fun syncDao(): SyncDao
+    abstract fun backupDao(): BackupDao
 
     companion object {
         const val NAME = "linkspace.db"
