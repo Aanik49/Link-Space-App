@@ -52,6 +52,8 @@ data class BItem(
     val lastOpenedAt: Long?,
     val createdAt: Long,
     val updatedAt: Long,
+    val readStatus: com.linkspace.app.domain.model.ReadStatus = com.linkspace.app.domain.model.ReadStatus.UNREAD,
+    val queuedAt: Long? = null,
 ) {
     /** The file this item had on the device it was exported from. Backups carry no file bytes. */
     val hadAttachment get() = type in BackupFormat.FILE_TYPES

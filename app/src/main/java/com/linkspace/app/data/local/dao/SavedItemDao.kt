@@ -13,6 +13,7 @@ import com.linkspace.app.domain.model.ItemType
 import androidx.room.Upsert
 import com.linkspace.app.data.local.entity.SavedItemEntity
 import com.linkspace.app.domain.model.MetadataStatus
+import com.linkspace.app.domain.model.ReadStatus
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -37,6 +38,44 @@ interface SavedItemDao {
 
     @Query("UPDATE saved_items SET deletedAt = :now, updatedAt = :now WHERE id = :id")
     suspend fun softDelete(id: String, now: Long)
+
+    /** Moves live items to the Trash. Items already in the Trash keep their original date. */
+    @Query("UPDATE saved_items SET deletedAt = :now, updatedAt = :now WHERE id IN (:ids) AND deletedAt IS NULL")
+    suspend fun trash(ids: List<String>, now: Long)
+
+    @Query("UPDATE saved_items SET deletedAt = NULL, updatedAt = :now WHERE id IN (:ids) AND deletedAt IS NOT NULL")
+    suspend fun restore(ids: List<String>, now: Long)
+
+    @Query("SELECT * FROM saved_items WHERE deletedAt IS NOT NULL ORDER BY deletedAt DESC, id")
+    fun observeTrash(): Flow<List<SavedItemEntity>>
+
+    @Query("SELECT COUNT(*) FROM saved_items WHERE deletedAt IS NOT NULL")
+    fun observeTrashCount(): Flow<Int>
+
+    @Query("SELECT id FROM saved_items WHERE deletedAt IS NOT NULL")
+    suspend fun trashedIds(): List<String>
+
+    @Query("SELECT id FROM saved_items WHERE deletedAt IS NOT NULL AND deletedAt <= :cutoff")
+    suspend fun expiredTrashIds(cutoff: Long): List<String>
+
+    /** Local-only fields: the row's updatedAt is left alone so nothing looks edited. */
+    @Query("UPDATE saved_items SET readStatus = :status WHERE id IN (:ids) AND deletedAt IS NULL")
+    suspend fun setReadStatus(ids: List<String>, status: ReadStatus)
+
+    @Query("UPDATE saved_items SET queuedAt = :at WHERE id IN (:ids) AND deletedAt IS NULL")
+    suspend fun setQueuedAt(ids: List<String>, at: Long?)
+
+    /** Reading now first, then the rest of the list in the order the user queued it. Finished items are not listed. */
+    @Query(
+        """
+        SELECT * FROM saved_items WHERE deletedAt IS NULL AND isArchived = 0 AND readStatus != 'DONE' AND (readStatus = 'READING' OR queuedAt IS NOT NULL)
+        ORDER BY CASE WHEN readStatus = 'READING' THEN 0 ELSE 1 END, COALESCE(queuedAt, createdAt), id LIMIT :limit
+        """,
+    )
+    fun observeUpNext(limit: Int): Flow<List<SavedItemEntity>>
+
+    @Query("SELECT COUNT(*) FROM saved_items WHERE deletedAt IS NULL AND isArchived = 0 AND readStatus != 'DONE' AND (readStatus = 'READING' OR queuedAt IS NOT NULL)")
+    fun observeUpNextCount(): Flow<Int>
 
     @Insert
     suspend fun insertAll(items: List<SavedItemEntity>)

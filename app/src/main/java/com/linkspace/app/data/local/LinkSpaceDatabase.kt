@@ -29,7 +29,7 @@ import com.linkspace.app.data.local.entity.TagEntity
         SyncOperationEntity::class,
         SyncMetaEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)

@@ -149,11 +149,19 @@ DataManagementScreen -> DataManagementViewModel -> BackupRepository (export, pre
 - **Privacy text** is `strings.xml` (`privacy_*`), shown by `PrivacyPolicyScreen`. `PRIVACY.md` lists what the policy may claim. Security findings and open risks: `SECURITY_REVIEW.md`.
 - Routes: `Routes.DATA`, `Routes.PRIVACY`. No new table, database version still 5. JVM tests use the `org.json` test dependency because Android's copy is stubbed in unit tests.
 
+## Trash and reading status (Milestone 7)
+
+- **Soft delete.** `ItemRepository.moveToTrash` sets `saved_items.deletedAt`; every library, search, count, Revisit and export query already filters `deletedAt IS NULL`. Reminder queries now join the item so a trashed item has no pending reminder; `ReminderProcessor` skips it because `getById` hides it. `restore` clears `deletedAt` and schedules the item's open reminders again. `delete` (permanent) still removes the row, its files and its reminder jobs, and works on live and trashed items. `purgeExpired` runs from `LinkSpaceApp.onCreate`.
+- **Undo.** `ItemRepository.trashed` is a `SharedFlow` of the ids just trashed. `TrashUndoHost` (in the `Scaffold` of `LinkSpaceNavHost`, backed by `TrashUndoViewModel`) turns it into a snackbar with Undo, so any screen can delete and the message survives navigation.
+- **Sync interaction.** Deletion removed the row, which queued a cloud tombstone, and tombstones are final. Trash must stay reversible, so `SyncEngine.buildDoc` returns nothing for a trashed item (no upload, no tombstone) and `applyItem` ignores a live cloud copy for a trashed local item. A real deletion still wins. Reading status and `queuedAt` are local only: `withLocalFieldsOf` keeps them when a cloud copy replaces the row, so the Firestore rules and document shape did not change.
+- **Reading.** `readStatus` (`ReadStatus`) and `queuedAt` live on `saved_items`. `observeUpNext` orders items being read first, then the queue by `queuedAt`, and leaves out done and archived items. `RevisitRepository` adds the list to `RevisitData`. These updates do not touch `updatedAt`.
+- **Screens.** `feature/trash` (Trash, undo host), `feature/reader` (text-only note reader, reuses `ItemDetailViewModel`), reading chips in the item screen, an Up next section in Revisit. Routes `Routes.TRASH`, `Routes.READER`.
+
 ## Strings and i18n
 
 All user-visible text lives in `res/values/strings.xml`. Add `values-xx/strings.xml` to add a language.
 
 ## Not built yet
 
-Trash and undo, encrypted backups, files inside backups, CSV import, synced preferences, collection cover sync, realtime listeners.
+Encrypted backups, files inside backups, CSV import, synced reading status and preferences, Trash for collections and tags, a reading-status filter in Search, collection cover sync, realtime listeners.
 No ads, billing, premium or AI code or dependencies, by decision.

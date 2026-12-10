@@ -433,4 +433,51 @@ class SyncTest {
         assertNotNull(a.dao.item("p1")) // the file item stays on the device
         assertTrue(a.engine.verify(uid))
     }
+
+    // ---------- Milestone 7: Trash and reading status ----------
+
+    @Test fun trashedItem_isNotChangedInTheCloud_untilItIsDeletedForGood() = runBlocking {
+        val a = Device("a"); a.addLink("i1", "https://a.com"); a.upload()
+        a.items.moveToTrash(listOf("i1"))
+        a.engine.push(uid)
+        assertEquals(false, cloud.doc(EntityType.ITEM, "i1")!!.isDeleted) // still a live copy in the cloud
+        assertEquals(0, a.pending())
+        a.items.restore(listOf("i1"))
+        a.engine.push(uid)
+        assertEquals(false, cloud.doc(EntityType.ITEM, "i1")!!.isDeleted)
+        a.items.moveToTrash(listOf("i1"))
+        a.items.delete(listOf("i1")) // empty trash
+        a.engine.push(uid)
+        assertTrue(cloud.doc(EntityType.ITEM, "i1")!!.isDeleted)
+    }
+
+    @Test fun aNewerCloudCopy_doesNotBringATrashedItemBack() = runBlocking {
+        val a = Device("a"); a.addLink("i1", "https://a.com"); a.upload()
+        val b = Device("b"); b.engine.setRecording(true); b.engine.pull(uid)
+        a.items.moveToTrash(listOf("i1"))
+        delay(15)
+        b.items.updateTitle("i1", "edited on B"); b.engine.push(uid)
+        a.engine.pull(uid)
+        assertNull(a.db.savedItemDao().getById("i1")) // still in the Trash on A
+        assertNotNull(a.dao.item("i1")!!.deletedAt)
+        // A deletion from another device still applies.
+        b.items.delete(listOf("i1")); b.engine.push(uid)
+        a.engine.pull(uid)
+        assertNull(a.dao.item("i1"))
+    }
+
+    @Test fun readStatusAndQueue_arePerDevice_andASyncedEditDoesNotResetThem() = runBlocking {
+        val a = Device("a"); a.addLink("i1", "https://a.com"); a.upload()
+        val b = Device("b"); b.engine.setRecording(true); b.engine.pull(uid)
+        b.items.setReadStatus(listOf("i1"), com.linkspace.app.domain.model.ReadStatus.READING)
+        b.items.setQueued(listOf("i1"), true)
+        delay(15)
+        a.items.updateTitle("i1", "renamed on A"); a.engine.push(uid)
+        b.engine.pull(uid)
+        val e = b.dao.item("i1")!!
+        assertEquals("renamed on A", e.title)
+        assertEquals(com.linkspace.app.domain.model.ReadStatus.READING, e.readStatus)
+        assertNotNull(e.queuedAt)
+        assertEquals(com.linkspace.app.domain.model.ReadStatus.UNREAD, a.dao.item("i1")!!.readStatus)
+    }
 }

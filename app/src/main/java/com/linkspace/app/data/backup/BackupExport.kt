@@ -20,6 +20,7 @@ object BackupMapper {
         .put("metadataStatus", e.metadataStatus.name)
         .put("favorite", e.isFavorite).put("archived", e.isArchived).put("inbox", e.isInbox)
         .put("lastOpenedAt", e.lastOpenedAt).put("createdAt", e.createdAt).put("updatedAt", e.updatedAt)
+        .put("readStatus", e.readStatus.name).put("queuedAt", e.queuedAt)
 
     fun collection(c: CollectionEntity): JSONObject = JSONObject()
         .put("id", c.id).put("name", c.name).put("description", c.description).put("color", c.colorHex)
@@ -40,7 +41,7 @@ object BackupMapper {
 object Csv {
     val HEADER = listOf(
         "id", "type", "title", "url", "domain", "site", "description", "note", "favorite", "archived", "in_inbox",
-        "collections", "tags", "saved_at", "updated_at", "last_opened_at", "reminder_at", "attachment_name",
+        "collections", "tags", "saved_at", "updated_at", "last_opened_at", "reminder_at", "attachment_name", "reading_status",
     )
 
     fun cell(value: String?): String {
@@ -60,7 +61,7 @@ object Csv {
         raw(e.isFavorite.toString()), raw(e.isArchived.toString()), raw(e.isInbox.toString()),
         cell(collections.joinToString("; ")), cell(tags.joinToString("; ")),
         raw(iso(e.createdAt)), raw(iso(e.updatedAt)), raw(e.lastOpenedAt?.let(::iso)), raw(reminderAt?.let(::iso)),
-        cell(e.localUri?.substringAfterLast('/')),
+        cell(e.localUri?.substringAfterLast('/')), raw(e.readStatus.name),
     ).joinToString(",") + "\r\n"
 
     private fun iso(millis: Long) = Instant.ofEpochMilli(millis).toString()

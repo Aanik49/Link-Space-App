@@ -23,6 +23,8 @@ fun SavedItemEntity.toDomain() = SavedItem(
     createdAt = createdAt,
     updatedAt = updatedAt,
     lastOpenedAt = lastOpenedAt,
+    readStatus = readStatus,
+    queuedAt = queuedAt,
 )
 
 fun CollectionWithCount.toDomain() = CollectionSummary(

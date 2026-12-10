@@ -5,7 +5,7 @@ Room database `linkspace.db`, version **5** (Milestone 6 changed no table, so th
 ## Tables
 
 ### saved_items (`SavedItemEntity`)
-`id` (PK, UUID text), `type` (`LINK ARTICLE YOUTUBE SOCIAL IMAGE PDF FILE NOTE`), `title`, `url`, `normalizedUrl` (duplicate key), `domain`, `description`, `content` (note text), `siteName`, `thumbnailUri` (web address), `localUri` (path of an imported file **relative to the app files folder**, e.g. `items/<id>/name.pdf`), `mimeType`, `metadataStatus`, `metadataAttempts`, `isFavorite`, `isArchived`, `isInbox`, `lastOpenedAt`, `createdAt`, `updatedAt`, `deletedAt` (soft delete; a set value means a tombstone).
+`id` (PK, UUID text), `type` (`LINK ARTICLE YOUTUBE SOCIAL IMAGE PDF FILE NOTE`), `title`, `url`, `normalizedUrl` (duplicate key), `domain`, `description`, `content` (note text), `siteName`, `thumbnailUri` (web address), `localUri` (path of an imported file **relative to the app files folder**, e.g. `items/<id>/name.pdf`), `mimeType`, `metadataStatus`, `metadataAttempts`, `isFavorite`, `isArchived`, `isInbox`, `lastOpenedAt`, `createdAt`, `updatedAt`, `deletedAt` (set while the item is in the Trash, see below), `readStatus` (`UNREAD READING DONE`, default `UNREAD`, local only), `queuedAt` (when the user added the item to Up next, null if not queued, local only).
 Indexes: createdAt, isFavorite, isInbox, lastOpenedAt, deletedAt, url, normalizedUrl, metadataStatus, updatedAt, domain, type, isArchived.
 
 ### collections
@@ -43,5 +43,8 @@ Data management shows these four sizes separately. Clearing thumbnails or tempor
 ## Backup file mapping
 See `IMPORT_EXPORT_FORMAT.md`. Not exported: `localUri`, `coverPath`, `metadataAttempts`, `deletedAt` rows, `normalizedUrl` and `domain` (derived again on import), `notifiedAt`, sync tables, settings.
 
+## Trash
+An item with `deletedAt` set is in the Trash. Its row, files, `item_collection`, `item_tag` and `reminders` rows are kept. It is hidden from every list, count, search and export. It is deleted for good (row, files, reminders, then unused tags) 30 days after `deletedAt`, or when the user empties the Trash or deletes it there. Collections still use `deletedAt` as a tombstone; only items use it as a Trash.
+
 ## Migrations
-`MIGRATION_1_2` to `MIGRATION_4_5` in `Migrations.kt`. Room validates the schema against `app/schemas/5.json`.
+`MIGRATION_1_2` to `MIGRATION_5_6` in `Migrations.kt`. Room validates the schema against `app/schemas/6.json`. Version 6 adds `saved_items.readStatus TEXT NOT NULL DEFAULT 'UNREAD'` and `saved_items.queuedAt INTEGER`; existing rows become unread and not queued.

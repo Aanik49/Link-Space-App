@@ -39,6 +39,8 @@ A single UTF-8 JSON file. It holds the library's **records and relationships**. 
 | `metadataStatus` | string | `NONE PENDING ...`; unknown value becomes `NONE` |
 | `favorite`, `archived`, `inbox` | boolean | defaults: false, false, true |
 | `lastOpenedAt`, `createdAt`, `updatedAt` | number (ms since epoch) | 0 to year 2100; `updatedAt` defaults to `createdAt` |
+| `readStatus` | string | `UNREAD READING DONE` (any case). Optional, added in app 0.2; missing means `UNREAD`, an unknown value becomes `UNREAD` and is counted as adjusted |
+| `queuedAt` | number (ms since epoch) | optional; the time the item was added to Up next |
 
 ### collections
 `id`, `name` (required), `description`, `color` (`#RRGGBB` or `#RRGGBBAA`), `icon` (letters, digits, `_`), `sortOrder`, `createdAt`, `updatedAt`. Cover images are not exported.
@@ -58,7 +60,7 @@ A single UTF-8 JSON file. It holds the library's **records and relationships**. 
 - Archived items and items in the inbox are exported. Deleted items are not.
 
 ## CSV export
-Columns: `id,type,title,url,domain,site,description,note,favorite,archived,in_inbox,collections,tags,saved_at,updated_at,last_opened_at,reminder_at,attachment_name`.
+Columns: `id,type,title,url,domain,site,description,note,favorite,archived,in_inbox,collections,tags,saved_at,updated_at,last_opened_at,reminder_at,attachment_name,reading_status`.
 UTF-8 with a byte order mark (so Excel reads it as UTF-8), CRLF rows, RFC 4180 quoting (commas, quotes and line breaks inside quoted cells, quotes doubled). Dates are ISO 8601 UTC. Collections and tags are joined with `; `. A text cell that starts with `=`, `+`, `-`, `@`, a tab or a carriage return gets a leading `'` so a spreadsheet does not run it as a formula. CSV is a one-way export; Import reads JSON only.
 
 ## Import rules
@@ -88,3 +90,6 @@ Imported records go through the normal database triggers: while signed in they a
 `BackupMigrations.steps` maps "version N" to a function that turns a version N file into version N+1. `BackupParser` runs the steps in order until the file is current. A missing step means "unsupported" (refused, never guessed). A step must keep every field it does not understand; fields the current version does not know are reported, never silently dropped.
 
 Schema 1 is the first version, so the map is empty. When schema 2 exists, add `1 to { json -> ... }` and a test next to `an older backup is upgraded step by step`. Never change what an existing version means.
+
+## Trash and exports
+Items in the Trash are not exported. A backup never contains trashed items, so importing one cannot bring them back. If an imported item has the id of a trashed item it is added under a new id (the trashed copy keeps its id until it is deleted for good).

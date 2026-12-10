@@ -112,7 +112,8 @@ class SyncEngine @Inject constructor(
         EntityType.TAG -> dao.tag(id)?.let(SyncMapper::tagDoc)
         EntityType.COLLECTION -> dao.collection(id)?.let(SyncMapper::collectionDoc)
         EntityType.REMINDER -> dao.reminder(id)?.let(SyncMapper::reminderDoc)
-        EntityType.ITEM -> dao.item(id)?.takeIf { CloudConfig.syncs(it.type) }?.let { e ->
+        // An item in the Trash is not uploaded or changed in the cloud. The cloud copy stays as it was until the item is deleted for good.
+        EntityType.ITEM -> dao.item(id)?.takeIf { it.deletedAt == null && CloudConfig.syncs(it.type) }?.let { e ->
             SyncMapper.itemDoc(e, dao.collectionIdsOf(id), dao.tagIdsOf(id), uploadAttachment(uid, e))
         }
     }
@@ -210,6 +211,8 @@ class SyncEngine @Inject constructor(
 
     private suspend fun applyItem(doc: RemoteDoc, merge: Boolean, downloads: MutableList<Pair<String, SyncMapper.Attachment>>) {
         val local = dao.item(doc.id)
+        // In the Trash here: a newer cloud copy must not bring it back. Only a deletion from elsewhere applies.
+        if (local?.deletedAt != null && !doc.isDeleted) return
         // Deleted here and not yet reported: do not bring it back.
         if (local == null && !doc.isDeleted && dao.deleteQueued("item", doc.id) > 0) return
         if (local == null && merge && !doc.isDeleted) {
@@ -228,13 +231,13 @@ class SyncEngine @Inject constructor(
             ConflictPolicy.Incoming.INSERT, ConflictPolicy.Incoming.REPLACE_LOCAL -> {
                 val attachment = SyncMapper.attachment(doc)
                 val rel = attachment?.let { "items/${doc.id}/${File(it.name).name}" }
-                dao.upsertItem(SyncMapper.item(doc, rel ?: local?.localUri))
+                dao.upsertItem(SyncMapper.item(doc, rel ?: local?.localUri).withLocalFieldsOf(local))
                 dao.clearCollectionsOf(doc.id)
                 dao.clearTagsOf(doc.id)
                 if (attachMemberships(doc.id, doc)) {
                     // Ids were swapped for local twins, so this record now differs from the cloud copy: let it win and send it back.
                     val now = nowMillis()
-                    dao.upsertItem(SyncMapper.item(doc, rel ?: local?.localUri).copy(updatedAt = maxOf(doc.updatedAt, now)))
+                    dao.upsertItem(SyncMapper.item(doc, rel ?: local?.localUri).withLocalFieldsOf(local).copy(updatedAt = maxOf(doc.updatedAt, now)))
                     dao.enqueueUpsert("item", doc.id, now)
                 }
                 if (attachment != null && rel != null && !File(filesRoot, rel).isFile) downloads += rel to attachment
@@ -345,3 +348,7 @@ class SyncEngine @Inject constructor(
         const val MAX_FILE_BYTES = 25L * 1024 * 1024
     }
 }
+
+/** Reading status and the Up next queue are not synced, so a copy from the cloud must not reset them. */
+private fun com.linkspace.app.data.local.entity.SavedItemEntity.withLocalFieldsOf(local: com.linkspace.app.data.local.entity.SavedItemEntity?) =
+    if (local == null) this else copy(readStatus = local.readStatus, queuedAt = local.queuedAt)

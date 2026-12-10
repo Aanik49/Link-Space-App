@@ -32,7 +32,7 @@ object BackupParser {
     private val ROOT_KEYS = setOf("format", "schemaVersion", "exportedAt", "exportedAtIso", "appVersion", "counts", "items", "collections", "tags", "itemCollections", "itemTags", "reminders")
     private val ITEM_KEYS = setOf(
         "id", "type", "title", "url", "description", "note", "siteName", "thumbnailUrl", "mimeType", "attachmentName",
-        "metadataStatus", "favorite", "archived", "inbox", "lastOpenedAt", "createdAt", "updatedAt",
+        "metadataStatus", "favorite", "archived", "inbox", "lastOpenedAt", "createdAt", "updatedAt", "readStatus", "queuedAt",
     )
     private val COLLECTION_KEYS = setOf("id", "name", "description", "color", "icon", "sortOrder", "createdAt", "updatedAt")
     private val TAG_KEYS = setOf("id", "name", "createdAt")
@@ -263,6 +263,9 @@ object BackupParser {
             val mime = text(o, "mimeType", 120)?.lowercase()?.takeIf { BackupFormat.MIME_PATTERN.matches(it).also { ok -> if (!ok) adjusted++ } }
             val createdAt = stamp(o, "createdAt") ?: now.also { adjusted++ }
             val title = text(o, "title", BackupFormat.MAX_TITLE) ?: (normalized?.host ?: "Untitled").also { adjusted++ }
+            val rawStatus = o.value("readStatus") as? String
+            val readStatus = com.linkspace.app.domain.model.ReadStatus.fromName(rawStatus?.uppercase())
+            if (rawStatus != null && rawStatus.uppercase() !in com.linkspace.app.domain.model.ReadStatus.entries.map { it.name }) adjusted++
             return Result.success(
                 BItem(
                     id = id, type = type, title = title, url = normalized?.url, normalizedUrl = normalized?.dedupeKey, domain = normalized?.host,
@@ -273,6 +276,7 @@ object BackupParser {
                     metadataStatus = MetadataStatus.fromName(o.value("metadataStatus") as? String ?: ""),
                     isFavorite = flag(o, "favorite", false), isArchived = flag(o, "archived", false), isInbox = flag(o, "inbox", true),
                     lastOpenedAt = stamp(o, "lastOpenedAt"), createdAt = createdAt, updatedAt = stamp(o, "updatedAt") ?: createdAt,
+                    readStatus = readStatus, queuedAt = stamp(o, "queuedAt"),
                 ),
             )
         }

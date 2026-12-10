@@ -28,15 +28,19 @@ interface ReminderDao {
 
     /** Reminders still open, soonest first. Overdue ones come first. */
     @Transaction
-    @Query("SELECT * FROM reminders WHERE isDone = 0 ORDER BY remindAt, id")
+    @Query("SELECT r.* FROM reminders r INNER JOIN saved_items i ON i.id = r.itemId WHERE r.isDone = 0 AND i.deletedAt IS NULL ORDER BY r.remindAt, r.id")
     fun observePending(): Flow<List<ReminderWithItem>>
 
-    @Query("SELECT COUNT(*) FROM reminders WHERE isDone = 0 AND remindAt <= :now")
+    @Query("SELECT COUNT(*) FROM reminders r INNER JOIN saved_items i ON i.id = r.itemId WHERE r.isDone = 0 AND r.remindAt <= :now AND i.deletedAt IS NULL")
     suspend fun countDue(now: Long): Int
 
     /** Reminders whose notification has not been shown yet. These are the ones to (re)schedule. */
-    @Query("SELECT * FROM reminders WHERE isDone = 0 AND notifiedAt IS NULL")
+    @Query("SELECT r.* FROM reminders r INNER JOIN saved_items i ON i.id = r.itemId WHERE r.isDone = 0 AND r.notifiedAt IS NULL AND i.deletedAt IS NULL")
     suspend fun getSchedulable(): List<ReminderEntity>
+
+    /** Open reminders of these items that have not fired. Used to schedule them again after a restore. */
+    @Query("SELECT * FROM reminders WHERE itemId IN (:itemIds) AND isDone = 0 AND notifiedAt IS NULL")
+    suspend fun openForItems(itemIds: List<String>): List<ReminderEntity>
 
     @Query("UPDATE reminders SET notifiedAt = :now, updatedAt = :now WHERE id = :id")
     suspend fun markNotified(id: String, now: Long)

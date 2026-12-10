@@ -37,6 +37,9 @@ data class RevisitData(
     val recentlyOpened: List<LibraryItem>,
     val reminders: List<ReminderEntry>,
     val recap: WeeklyRecap,
+    /** What the user is reading, then what they lined up. [upNextCount] counts the whole list, not just the shown part. */
+    val upNext: List<LibraryItem> = emptyList(),
+    val upNextCount: Int = 0,
 )
 
 @Singleton
@@ -71,7 +74,9 @@ class RevisitRepository @Inject constructor(
                 items.observeTypeCountsSince(since),
             ) { saved, opened, top, types -> WeeklyRecap(saved, opened, top, types) }
 
-            combine(sections, recap) { s, r -> s.copy(recap = r) }
+            val upNext = combine(library.linked(items.observeUpNext(SECTION_LIMIT)), items.observeUpNextCount()) { list, count -> list to count }
+
+            combine(sections, recap, upNext) { s, r, u -> s.copy(recap = r, upNext = u.first, upNextCount = u.second) }
         }
 
     companion object {

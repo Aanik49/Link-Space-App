@@ -23,9 +23,12 @@ object Routes {
     const val SETTINGS = "settings"
     const val DATA = "data"
     const val PRIVACY = "privacy"
+    const val TRASH = "trash"
+    const val READER = "reader/{id}"
 
     fun browse(scope: com.linkspace.app.domain.model.LibraryScope) = "browse/${android.net.Uri.encode(scope.key)}"
     fun item(id: String) = "item/$id"
+    fun reader(id: String) = "reader/$id"
 }
 
 enum class TopLevelDestination(

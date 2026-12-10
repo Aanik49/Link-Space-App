@@ -64,6 +64,10 @@ import com.linkspace.app.feature.profile.ProfileScreen
 import com.linkspace.app.feature.revisit.RevisitScreen
 import com.linkspace.app.feature.search.SearchScreen
 import com.linkspace.app.feature.settings.SettingsScreen
+import com.linkspace.app.feature.trash.TrashScreen
+import com.linkspace.app.feature.trash.TrashUndoHost
+import com.linkspace.app.feature.trash.rememberTrashSnackbarState
+import com.linkspace.app.feature.reader.ReaderScreen
 
 @Composable
 fun LinkSpaceNavHost(
@@ -95,9 +99,11 @@ fun LinkSpaceNavHost(
     val pushOut: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition =
         { ExitTransition.None }
 
+    val snackbars = rememberTrashSnackbarState()
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { TrashUndoHost(snackbars) },
         floatingActionButton = {
             if (onFabScreen) {
                 FloatingActionButton(
@@ -188,7 +194,7 @@ fun LinkSpaceNavHost(
                 enterTransition = pushIn,
                 popExitTransition = pushOut,
             ) {
-                ItemDetailScreen(onBack = { navController.popBackStack() }, modifier = Modifier.background(MaterialTheme.colorScheme.background).navigationBarsPadding())
+                ItemDetailScreen(onBack = { navController.popBackStack() }, onOpenReader = { navController.navigate(Routes.reader(it)) }, modifier = Modifier.background(MaterialTheme.colorScheme.background).navigationBarsPadding())
             }
             composable(Routes.SEARCH, enterTransition = pushIn, popExitTransition = pushOut) {
                 SearchScreen(
@@ -209,8 +215,15 @@ fun LinkSpaceNavHost(
                 DataManagementScreen(
                     onBack = { navController.popBackStack() },
                     onOpenPrivacy = { navController.navigate(Routes.PRIVACY) },
+                    onOpenTrash = { navController.navigate(Routes.TRASH) },
                     modifier = Modifier.background(MaterialTheme.colorScheme.background).navigationBarsPadding(),
                 )
+            }
+            composable(Routes.TRASH, enterTransition = pushIn, popExitTransition = pushOut) {
+                TrashScreen(onBack = { navController.popBackStack() }, modifier = Modifier.background(MaterialTheme.colorScheme.background).navigationBarsPadding())
+            }
+            composable(Routes.READER, enterTransition = pushIn, popExitTransition = pushOut) {
+                ReaderScreen(onBack = { navController.popBackStack() }, modifier = Modifier.background(MaterialTheme.colorScheme.background).navigationBarsPadding())
             }
             composable(Routes.PRIVACY, enterTransition = pushIn, popExitTransition = pushOut) {
                 PrivacyPolicyScreen(

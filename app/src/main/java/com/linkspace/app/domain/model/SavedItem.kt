@@ -19,6 +19,8 @@ data class SavedItem(
     val createdAt: Long,
     val updatedAt: Long,
     val lastOpenedAt: Long?,
+    val readStatus: ReadStatus = ReadStatus.UNREAD,
+    val queuedAt: Long? = null,
 )
 
 data class CollectionSummary(

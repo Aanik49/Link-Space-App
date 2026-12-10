@@ -32,6 +32,7 @@ import androidx.compose.material.icons.outlined.Unarchive
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -59,6 +60,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.linkspace.app.R
+import com.linkspace.app.core.designsystem.components.lsChipColors
+import com.linkspace.app.domain.model.ReadStatus
 import com.linkspace.app.core.designsystem.components.LsEmptyState
 import com.linkspace.app.core.designsystem.components.LsPrimaryButton
 import com.linkspace.app.core.designsystem.components.LsSecondaryButton
@@ -68,7 +71,6 @@ import com.linkspace.app.core.designsystem.theme.Spacing
 import com.linkspace.app.domain.model.ItemType
 import com.linkspace.app.domain.model.SavedItem
 import com.linkspace.app.feature.library.CollectionPickerSheet
-import com.linkspace.app.feature.library.ConfirmDeleteDialog
 import com.linkspace.app.feature.library.ItemOpener
 import com.linkspace.app.feature.library.TagSheet
 import com.linkspace.app.feature.library.iconFor
@@ -81,12 +83,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 
-private enum class Sheet { Collections, Tags, Delete, Title, Note, Reminder }
+private enum class Sheet { Collections, Tags, Title, Note, Reminder }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ItemDetailScreen(
     onBack: () -> Unit,
+    onOpenReader: (String) -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: ItemDetailViewModel = hiltViewModel(),
 ) {
@@ -140,9 +143,9 @@ fun ItemDetailScreen(
                                 onClick = { menu = false; viewModel.setArchived(!item.isArchived) },
                             )
                             DropdownMenuItem(
-                                text = { Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error) },
+                                text = { Text(stringResource(R.string.action_trash), color = MaterialTheme.colorScheme.error) },
                                 leadingIcon = { Icon(Icons.Outlined.Delete, null, tint = MaterialTheme.colorScheme.error) },
-                                onClick = { menu = false; sheet = Sheet.Delete },
+                                onClick = { menu = false; viewModel.delete(onBack) },
                             )
                         }
                     }
@@ -170,6 +173,34 @@ fun ItemDetailScreen(
                     }
 
                     ActionRow(item, onEditTitle = { sheet = Sheet.Title }, onOpened = viewModel::markOpened)
+
+                    Section(stringResource(R.string.read_status_label)) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                            listOf(
+                                ReadStatus.UNREAD to R.string.read_unread,
+                                ReadStatus.READING to R.string.read_reading,
+                                ReadStatus.DONE to R.string.read_done,
+                            ).forEach { (status, label) ->
+                                FilterChip(
+                                    selected = item.readStatus == status,
+                                    onClick = { viewModel.setReadStatus(status) },
+                                    label = { Text(stringResource(label)) },
+                                    colors = lsChipColors(),
+                                )
+                            }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                            if (item.readStatus != ReadStatus.DONE) {
+                                TextButton(onClick = { viewModel.setQueued(item.queuedAt == null) }) {
+                                    Text(stringResource(if (item.queuedAt == null) R.string.read_queue else R.string.read_unqueue))
+                                }
+                            }
+                            if (!item.note.isNullOrBlank()) {
+                                TextButton(onClick = { onOpenReader(item.id) }) { Text(stringResource(R.string.read_open_reader)) }
+                            }
+                        }
+                        Muted(stringResource(R.string.read_local_note))
+                    }
 
                     if (item.url != null) {
                         Section(stringResource(R.string.detail_url)) {
@@ -279,11 +310,6 @@ fun ItemDetailScreen(
                     currentTags = library.tags,
                     allTags = s.tagNames,
                     onConfirm = { add, remove -> viewModel.updateTags(add, remove); sheet = null },
-                    onDismiss = { sheet = null },
-                )
-                Sheet.Delete -> ConfirmDeleteDialog(
-                    count = 1,
-                    onConfirm = { sheet = null; viewModel.delete(onBack) },
                     onDismiss = { sheet = null },
                 )
                 Sheet.Title -> TextEditDialog(

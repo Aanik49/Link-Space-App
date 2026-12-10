@@ -222,6 +222,7 @@ class BackupRepository @Inject constructor(
                 localUri = null, mimeType = i.mimeType, metadataStatus = i.metadataStatus, metadataAttempts = 0,
                 isFavorite = i.isFavorite, isArchived = i.isArchived, isInbox = i.isInbox, lastOpenedAt = i.lastOpenedAt,
                 createdAt = i.createdAt, updatedAt = i.updatedAt, deletedAt = null,
+                readStatus = i.readStatus, queuedAt = i.queuedAt,
             )
         }
 

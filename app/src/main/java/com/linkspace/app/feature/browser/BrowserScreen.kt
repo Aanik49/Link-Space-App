@@ -68,6 +68,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.linkspace.app.R
+import com.linkspace.app.domain.model.ReadStatus
 import com.linkspace.app.core.designsystem.components.LsEmptyState
 import com.linkspace.app.core.designsystem.components.LsErrorState
 import com.linkspace.app.core.designsystem.components.LsLoadingState
@@ -84,7 +85,6 @@ import com.linkspace.app.domain.model.LibraryScope
 import com.linkspace.app.feature.collections.CollectionEditorSheet
 import com.linkspace.app.feature.collections.CollectionStyle
 import com.linkspace.app.feature.library.CollectionPickerSheet
-import com.linkspace.app.feature.library.ConfirmDeleteDialog
 import com.linkspace.app.feature.library.ItemOpener
 import com.linkspace.app.feature.library.LibraryItemCollection
 import com.linkspace.app.feature.library.TagSheet
@@ -94,7 +94,6 @@ import java.io.File
 private sealed interface Pending {
     data class Collections(val ids: List<String>) : Pending
     data class Tags(val ids: List<String>) : Pending
-    data class Delete(val ids: List<String>) : Pending
     data object EditCollection : Pending
     data object DeleteCollection : Pending
 }
@@ -201,11 +200,6 @@ fun BrowserScreen(
             currentTags = state.items.filter { it.item.id in p.ids }.flatMap { it.tags }.distinctBy { it.lowercase() },
             allTags = state.tagNames,
             onConfirm = { add, remove -> viewModel.updateTags(p.ids, add, remove); pending = null },
-            onDismiss = { pending = null },
-        )
-        is Pending.Delete -> ConfirmDeleteDialog(
-            count = p.ids.size,
-            onConfirm = { viewModel.delete(p.ids); pending = null },
             onDismiss = { pending = null },
         )
         Pending.EditCollection -> CollectionEditorSheet(
@@ -333,7 +327,7 @@ private fun SelectionBar(state: BrowserState, vm: BrowserViewModel, setPending: 
             if (allFavorite) R.string.action_unfavorite else R.string.action_favorite,
         ) { vm.setFavorite(ids, !allFavorite) }
         BarIcon(Icons.Outlined.CreateNewFolder, R.string.action_add_to_collection) { setPending(Pending.Collections(ids)) }
-        BarIcon(Icons.Outlined.Delete, R.string.action_delete) { setPending(Pending.Delete(ids)) }
+        BarIcon(Icons.Outlined.Delete, R.string.action_trash) { vm.delete(ids) }
         Box {
             BarIcon(Icons.Filled.MoreVert, R.string.action_more) { more = true }
             DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
@@ -345,6 +339,14 @@ private fun SelectionBar(state: BrowserState, vm: BrowserViewModel, setPending: 
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.action_manage_tags)) },
                     onClick = { more = false; setPending(Pending.Tags(ids)) },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.read_queue)) },
+                    onClick = { more = false; vm.setQueued(ids, true) },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.read_mark_done)) },
+                    onClick = { more = false; vm.setReadStatus(ids, ReadStatus.DONE) },
                 )
                 if (state.scope is LibraryScope.Collection) {
                     DropdownMenuItem(
@@ -397,8 +399,16 @@ private fun ItemMenu(
         DropdownMenuItem(text = { Text(stringResource(R.string.action_remove_from_collection)) }, onClick = { dismiss(); vm.removeFromThisCollection(ids) })
     }
     DropdownMenuItem(
-        text = { Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error) },
-        onClick = { dismiss(); setPending(Pending.Delete(ids)) },
+        text = { Text(stringResource(if (item.queuedAt != null) R.string.read_unqueue else R.string.read_queue)) },
+        onClick = { dismiss(); vm.setQueued(ids, item.queuedAt == null) },
+    )
+    DropdownMenuItem(
+        text = { Text(stringResource(if (item.readStatus == ReadStatus.DONE) R.string.read_mark_unread else R.string.read_mark_done)) },
+        onClick = { dismiss(); vm.setReadStatus(ids, if (item.readStatus == ReadStatus.DONE) ReadStatus.UNREAD else ReadStatus.DONE) },
+    )
+    DropdownMenuItem(
+        text = { Text(stringResource(R.string.action_trash), color = MaterialTheme.colorScheme.error) },
+        onClick = { dismiss(); vm.delete(ids) },
     )
 }
 

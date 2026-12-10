@@ -24,6 +24,7 @@ No analytics SDK, no ads SDK, no billing, no AI. Android Auto Backup and device 
 - If Analytics, Performance, Remote Config or any other SDK is added, update the policy and the Play Data safety form first.
 
 ## Deletion
+- Trash: deleting an item moves it to the Trash for 30 days (Profile, Data management, Trash). After that it is deleted for good. While an item is in the Trash it is still on the phone, and if the user is signed in its cloud copy is also still there until it is deleted for good. The policy must not say "deleted immediately".
 - Local: Data management, Delete local library (records, imported files, thumbnails; settings kept). Signed in: the removal is also sent to the cloud at the next sync, and the dialog says so.
 - Cloud: Profile, Delete account and cloud data: fresh Google sign-in (same account), deletes every document under `users/{uid}` (batched, client side), checks that nothing is left, then deletes the Firebase account. Signing out never deletes cloud data.
 - Limit: the cloud deletion runs from the phone, protected by the owner-only security rules. A server-side recursive delete (Cloud Function or the "Delete User Data" extension) needs the Blaze plan, which this project does not use. If a step fails the account is kept so the user can retry.

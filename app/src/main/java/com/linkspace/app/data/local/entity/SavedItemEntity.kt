@@ -8,6 +8,7 @@ import com.linkspace.app.core.util.newId
 import com.linkspace.app.core.util.nowMillis
 import com.linkspace.app.domain.model.ItemType
 import com.linkspace.app.domain.model.MetadataStatus
+import com.linkspace.app.domain.model.ReadStatus
 
 @Entity(
     tableName = "saved_items",
@@ -52,6 +53,10 @@ data class SavedItemEntity(
     val lastOpenedAt: Long? = null,
     val createdAt: Long = nowMillis(),
     val updatedAt: Long = createdAt,
-    /** Soft delete so a later sync can propagate the removal. */
+    /** Set while the item is in the Trash. The row, its files and its memberships stay until it is deleted for good. */
     val deletedAt: Long? = null,
+    /** Reading progress. Local to this device (not synced). */
+    @ColumnInfo(defaultValue = "'UNREAD'") val readStatus: ReadStatus = ReadStatus.UNREAD,
+    /** When the user put the item on the "Up next" list, or null. Local to this device (not synced). */
+    val queuedAt: Long? = null,
 )

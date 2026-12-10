@@ -86,8 +86,18 @@ Not in Milestone 2: item detail screen, editing, delete, search, in-app "add" bu
 - Android Auto Backup and device transfer switched off (`allowBackup="false"`, `data_extraction_rules.xml`).
 - Not in Milestone 6: file bytes in backups (images and PDFs are not exported), importing CSV, encrypted backups, database encryption, a server-side recursive cloud delete (needs Blaze), trash or undo.
 
-### Milestone 7 (optional, later)
-Ideas: encrypted backups, attachments inside backups, file sync when a paid Firebase plan is chosen.
+### Milestone 7: Trash, Undo and reading status (built; unit tests pass; device tests not yet run, see test status)
+- **Trash.** Deleting an item (item screen, selection bar, item menu) moves it to the Trash instead of removing it. Rows, files, tags, collections and reminders stay, so Restore brings back exactly what was there. Items stay 30 days (`TrashPolicy`), then `ItemRepository.purgeExpired` deletes them for good at app start. The Trash screen (Profile, Data management, Trash) lists items with days left and offers Restore, Delete for good and Empty Trash (both ask first).
+- **Undo.** A snackbar "Moved to Trash, Undo" (10 s) appears on whatever screen the user lands on, including after deleting from the item screen. A newer delete replaces the older message.
+- **Reading status.** Every item has Unread, Reading or Done (item screen chips). Stored in `saved_items.readStatus`.
+- **Up next.** The user adds items to a reading list (`queuedAt`) from the item screen, the item menu or the selection bar. Revisit shows an "Up next" section first: items being read, then the queue in the order it was made, with a "Mark as done" button. Done and archived items leave the list.
+- **Reader.** Items with a note have "Read note": a text-only page with larger type, A− and A+, and Mark as done.
+- Database version 5 to 6 (`MIGRATION_5_6`: two new columns, nothing else changes). Backup format stays at schema version 1: `readStatus` and `queuedAt` are new optional item fields (an older backup imports as unread; an older app reading a new backup reports them as ignored fields). CSV gets a last column `reading_status`.
+- Sync: an item in the Trash is not uploaded and a newer cloud copy cannot bring it back; the cloud copy stays live until the item is deleted for good, then it is deleted in the cloud like before. Reading status and Up next are not synced and a synced edit does not reset them.
+- Not in Milestone 7: Trash for collections or tags, a reading-status filter in Search, a status badge on list cards, restoring items deleted for good, syncing reading status.
+
+### Milestone 8 (optional, later)
+Ideas: smart lists (saved filters), duplicate finder, encrypted backups, attachments inside backups, file sync when a paid Firebase plan is chosen.
 
 ## Test status
 - Unit tests (JVM, `./gradlew testDebugUnitTest`): all pass (56 earlier plus Milestone 4 `RevisitLogicTest` and `SearchSqlTest`). Milestone 3 adds `LibraryQueryTest` (filter, sort, search, scope keys) and an `og:type` parser test.
@@ -109,11 +119,17 @@ Ideas: encrypted backups, attachments inside backups, file sync when a paid Fire
 - Lint: no errors (66 warnings, the same kinds as before). Debug build succeeds.
 - NOT done: looking at the new screens on the phone (it was locked), real SAF picker round trip by hand, real cloud account deletion, a 100,000-item import on a device, release build re-check.
 
+## Milestone 7 test status
+- JVM: `TrashPolicyTest` (retention maths, reading status names) and three new `BackupParserTest` cases (reading status read, defaults and unknown values, exporter round trip and CSV column). All 112 JVM tests pass.
+- Device: `Milestone7Test` (12 cases: Trash hides items and keeps rows, Undo ids and restore, restore keeps collections, tags and reminders, trashed reminders do not fire, purge after 30 days removes files, empty Trash, reading status and Up next order, Up next in Revisit, status survives Trash, migration 5 to 6 from the exported schema) and 3 new `SyncTest` cases (Trash and the cloud, a newer cloud copy does not restore a trashed item, reading status survives a synced edit). All pass on the Samsung phone: 77 device tests in total (11 library, 17 Milestone 4, 15 Milestone 6, 12 Milestone 7, 22 sync). Lint: no errors.
+- Checked by hand on the phone: migration of a real library, Reading status chips, Add to Up next, Move to Trash with the Undo message, Undo, Revisit Up next section. NOT checked by hand: Trash screen, Reader, Empty Trash, 30-day purge on a real clock.
+
 ## Known limits
 - Global Search uses SQL `LIKE '%word%'`, which cannot use an index, so it scans the filtered rows. Fine for tens of thousands of items. There is no full-text index. The Browser screen (Inbox, collections) still searches in memory.
 - Reminder timing is inexact: WorkManager and Doze can delay a notification by minutes. No exact alarms (they need a special permission).
 - One open reminder per item. The weekly recap is a rolling 7 days, sent on Sundays.
 - Android 13 and later need the notification permission. If refused, reminders are saved but nothing shows; Settings and the item page say so.
-- Delete is permanent and asks first. There is no trash or undo yet.
+- Deleting an item moves it to the Trash for 30 days; Undo and Restore are available. Deleting for good (Trash screen) cannot be undone.
+- A trashed item stays live in the cloud copy (and on other signed-in devices) until it is deleted for good.
 - Each opening of the Add sheet keeps a small ViewModel in the activity store until the app process ends.
 - Remote metadata cannot be fetched through a device-level HTTP proxy with the DNS guard bypassed. The HTTPS-only and public-host rules still apply.

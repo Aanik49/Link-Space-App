@@ -165,6 +165,7 @@
     <string name="action_archive">Archive</string>
     <string name="action_unarchive">Unarchive</string>
     <string name="action_delete">Delete</string>
+    <string name="action_trash">Move to Trash</string>
     <string name="action_add_to_collection">Add to collection</string>
     <string name="action_manage_tags">Manage tags</string>
     <string name="action_remove_from_collection">Remove from this collection</string>
@@ -577,7 +578,53 @@
     <string name="privacy_h_export">Your copy of your data</string>
     <string name="privacy_b_export">Profile, Data management, Export library saves a JSON backup or a CSV list to a place you choose. It contains your saved items, collections, tags, notes, favorites, archive status, dates and reminders, and no sign-in details. Anyone who gets the file can read it, so keep it private. Import backup restores a JSON backup after showing you a preview.</string>
     <string name="privacy_h_delete">Deleting your data</string>
-    <string name="privacy_b_delete">On this phone: Data management, Delete local library removes all records and imported files. In the cloud: Profile, Delete account and cloud data asks you to sign in again, then removes your cloud records and your Firebase account. The library on your phone stays. Signing out only stops syncing; the cloud copy remains until you delete it.</string>
+    <string name="privacy_b_delete">Deleting a single item moves it to the Trash, where it stays for 30 days so you can restore it, then it is deleted for good (you can also empty the Trash yourself). While an item is in the Trash it is still on your phone and, if you are signed in, in your cloud copy. On this phone: Data management, Delete local library removes all records and imported files. In the cloud: Profile, Delete account and cloud data asks you to sign in again, then removes your cloud records and your Firebase account. The library on your phone stays. Signing out only stops syncing; the cloud copy remains until you delete it.</string>
     <string name="privacy_h_sharing">Sharing</string>
     <string name="privacy_b_sharing">Link Space does not sell your data and shows no ads. The only other party that handles your data is Google, as the provider of Firebase, when you sign in. Link Space does not use your library for AI.</string>
+
+    <!-- Trash and undo -->
+    <string name="trash_moved_one">Moved to Trash</string>
+    <string name="trash_moved_many">%1$d items moved to Trash</string>
+    <string name="trash_undo">Undo</string>
+    <string name="trash_title">Trash</string>
+    <string name="trash_row_title">Trash</string>
+    <string name="trash_row_empty">Nothing in the Trash. Deleted items stay here for 30 days.</string>
+    <string name="trash_row_count">%1$d in the Trash. Kept for 30 days, then deleted for good.</string>
+    <string name="trash_intro">Items you delete wait here for 30 days. Restore them, or delete them for good now.</string>
+    <string name="trash_empty_title">The Trash is empty</string>
+    <string name="trash_empty_body">Deleted items appear here and are kept for 30 days.</string>
+    <plurals name="trash_days_left">
+        <item quantity="one">%1$d day left</item>
+        <item quantity="other">%1$d days left</item>
+    </plurals>
+    <string name="trash_last_day">Deleted for good today</string>
+    <string name="trash_deleted_on">Deleted %1$s</string>
+    <string name="trash_restore">Restore</string>
+    <string name="trash_delete_forever">Delete for good</string>
+    <string name="trash_empty_action">Empty Trash</string>
+    <string name="trash_empty_confirm_title">Empty the Trash?</string>
+    <string name="trash_empty_confirm_body">This deletes %1$d items for good, including any files Link Space copied for them. This cannot be undone.</string>
+    <string name="trash_restored">Restored</string>
+    <string name="trash_emptied">Trash emptied</string>
+    <string name="trash_cloud_note">If you are signed in, a deleted item stays in your cloud copy until it is deleted for good here.</string>
+
+    <!-- Reading status -->
+    <string name="read_unread">Unread</string>
+    <string name="read_reading">Reading</string>
+    <string name="read_done">Done</string>
+    <string name="read_status_label">Reading status</string>
+    <string name="read_queue">Add to Up next</string>
+    <string name="read_unqueue">Remove from Up next</string>
+    <string name="read_mark_done">Mark as done</string>
+    <string name="read_mark_unread">Mark as unread</string>
+    <string name="read_up_next">Up next</string>
+    <string name="read_up_next_hint">What you are reading, and what you lined up to read.</string>
+    <string name="read_up_next_empty">Nothing lined up. Use Add to Up next on any saved item.</string>
+    <string name="read_up_next_more">%1$d more on your list</string>
+    <string name="read_open_reader">Read note</string>
+    <string name="read_reader_title">Reader</string>
+    <string name="read_text_bigger">Larger text</string>
+    <string name="read_text_smaller">Smaller text</string>
+    <string name="read_no_text">This item has no text to read.</string>
+    <string name="read_local_note">Reading status stays on this phone. It is not backed up to the cloud.</string>
 </resources>

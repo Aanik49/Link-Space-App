@@ -23,6 +23,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.CleaningServices
 import androidx.compose.material.icons.outlined.DeleteForever
+import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Image
@@ -88,6 +89,7 @@ internal fun SubScreenBar(title: String, onBack: () -> Unit) {
 fun DataManagementScreen(
     onBack: () -> Unit,
     onOpenPrivacy: () -> Unit,
+    onOpenTrash: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: DataManagementViewModel = hiltViewModel(),
     accountViewModel: AccountViewModel = hiltViewModel(),
@@ -135,6 +137,16 @@ fun DataManagementScreen(
                 SettingRow(
                     Icons.Outlined.FileDownload, stringResource(R.string.data_import), subtitle = stringResource(R.string.data_import_body),
                     tint = AccentViolet, onClick = { pickBackup.launch(arrayOf("application/json", "text/plain", "text/*", "application/octet-stream")) },
+                )
+            }
+
+            val trashCount by viewModel.trashCount.collectAsStateWithLifecycle()
+            SectionLabel(stringResource(R.string.trash_title))
+            SettingGroup {
+                SettingRow(
+                    Icons.Outlined.DeleteOutline, stringResource(R.string.trash_row_title),
+                    subtitle = if (trashCount == 0) stringResource(R.string.trash_row_empty) else stringResource(R.string.trash_row_count, trashCount),
+                    tint = AccentAmber, onClick = onOpenTrash,
                 )
             }
 

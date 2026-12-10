@@ -86,9 +86,11 @@ class ItemDetailViewModel @Inject constructor(
         if (add.isNotEmpty()) items.addTags(listOf(id), add)
         if (remove.isNotEmpty()) items.removeTags(listOf(id), remove)
     }
+    fun setReadStatus(status: com.linkspace.app.domain.model.ReadStatus) = guarded { items.setReadStatus(listOf(id), status) }
+    fun setQueued(queued: Boolean) = guarded { items.setQueued(listOf(id), queued) }
     fun markOpened() = guarded { items.markOpened(id) }
     fun delete(onDone: () -> Unit) = guarded {
-        items.delete(listOf(id))
+        items.moveToTrash(listOf(id))
         onDone()
     }
 

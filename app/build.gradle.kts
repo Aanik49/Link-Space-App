@@ -6,6 +6,8 @@ plugins {
 }
 
 android {
+    // The exported Room schemas let a device test build a version 5 database and migrate it.
+    sourceSets.getByName("androidTest").assets.srcDir("$projectDir/schemas")
     namespace = "com.linkspace.app"
     compileSdk {
         version = release(37) { minorApiLevel = 1 }

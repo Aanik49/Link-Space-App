@@ -12,6 +12,7 @@ import com.linkspace.app.data.local.entity.ItemTagCrossRef
 import com.linkspace.app.data.local.entity.SavedItemEntity
 import com.linkspace.app.data.local.entity.TagEntity
 import com.linkspace.app.domain.model.ItemType
+import com.linkspace.app.domain.model.ReadStatus
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -206,6 +207,31 @@ class BackupParserTest {
     @Test fun `csv row has the header columns`() {
         val e = SavedItemEntity(id = "i", type = ItemType.LINK, title = "T, \"x\"", url = "https://a.com", createdAt = 0, updatedAt = 0)
         val row = Csv.itemRow(e, listOf("A", "B"), listOf("t"), null)
-        assertTrue(row.endsWith("\r\n")); assertTrue(row.contains(",A; B,")); assertTrue(row.contains("\"T, \"\"x\"\"\"")); assertEquals(18, Csv.HEADER.size)
+        assertTrue(row.endsWith("\r\n")); assertTrue(row.contains(",A; B,")); assertTrue(row.contains("\"T, \"\"x\"\"\"")); assertEquals(19, Csv.HEADER.size)
+    }
+
+    @Test fun `reading status and queue time are read from a backup`() {
+        val b = BackupParser.parse(file(items = item("a", extra = ""","readStatus":"READING","queuedAt":1650000000000""") + "," + item("b", extra = ""","readStatus":"done" """)), now = now)
+        assertEquals(ReadStatus.READING, b.items[0].readStatus); assertEquals(1_650_000_000_000L, b.items[0].queuedAt)
+        assertEquals(ReadStatus.DONE, b.items[1].readStatus); assertNull(b.items[1].queuedAt)
+    }
+
+    @Test fun `a backup without reading status means unread, and an unknown value is reported and reset`() {
+        val old = BackupParser.parse(file(items = item("a")), now = now)
+        assertEquals(ReadStatus.UNREAD, old.items.single().readStatus); assertNull(old.items.single().queuedAt)
+        assertTrue(old.ignoredFields.isEmpty())
+        val odd = BackupParser.parse(file(items = item("a", extra = ""","readStatus":"BANANA" """)), now = now)
+        assertEquals(ReadStatus.UNREAD, odd.items.single().readStatus)
+        assertTrue(odd.adjusted > 0)
+    }
+
+    @Test fun `reading status survives the exporter and the parser`() {
+        val e = SavedItemEntity(id = "r1", type = ItemType.LINK, title = "T", url = "https://example.com/x", normalizedUrl = "example.com/x", createdAt = 1000, readStatus = ReadStatus.DONE, queuedAt = 4242)
+        val o = BackupMapper.item(e)
+        assertEquals("DONE", o.getString("readStatus")); assertEquals(4242L, o.getLong("queuedAt"))
+        val back = BackupParser.parse(file(items = o.toString()), now = now).items.single()
+        assertEquals(ReadStatus.DONE, back.readStatus); assertEquals(4242L, back.queuedAt)
+        assertEquals("reading_status", Csv.HEADER.last())
+        assertTrue(Csv.itemRow(e, emptyList(), emptyList(), null).trimEnd().endsWith(",DONE"))
     }
 }

@@ -22,6 +22,7 @@ class LinkSpaceApp : Application(), SingletonImageLoader.Factory {
     @Inject lateinit var httpClient: OkHttpClient
     @Inject lateinit var metadataScheduler: MetadataScheduler
     @Inject lateinit var reminders: ReminderRepository
+    @Inject lateinit var itemRepository: com.linkspace.app.data.repository.ItemRepository
     @Inject lateinit var syncCoordinator: com.linkspace.app.data.sync.SyncCoordinator
     @Inject lateinit var preferences: com.linkspace.app.data.preferences.UserPreferencesRepository
 
@@ -32,6 +33,8 @@ class LinkSpaceApp : Application(), SingletonImageLoader.Factory {
         // Keeps reminders and the daily or weekly notification on time after any change since the last run.
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         scope.launch { reminders.rescheduleAll() }
+        // Items that have been in the Trash for 30 days are deleted for good.
+        scope.launch { runCatching { itemRepository.purgeExpired() } }
         setUpFirebase(scope)
     }
 

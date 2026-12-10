@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.AddCircleOutline
 import androidx.compose.material.icons.outlined.Event
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.Inventory2
@@ -55,6 +56,7 @@ import com.linkspace.app.R
 import com.linkspace.app.core.designsystem.components.LsErrorState
 import com.linkspace.app.core.designsystem.components.LsLoadingState
 import com.linkspace.app.core.designsystem.theme.AccentAmber
+import com.linkspace.app.core.designsystem.theme.AccentBlue
 import com.linkspace.app.core.designsystem.theme.AccentViolet
 import com.linkspace.app.core.designsystem.theme.Coral
 import com.linkspace.app.core.designsystem.theme.LinkSpaceTheme
@@ -96,19 +98,35 @@ fun RevisitScreen(
             when (val s = state) {
                 RevisitUiState.Loading -> LsLoadingState()
                 RevisitUiState.Error -> LsErrorState(onRetry = viewModel::retry)
-                is RevisitUiState.Ready -> Sections(s.data, onOpenItem, onOpenSettings)
+                is RevisitUiState.Ready -> Sections(s.data, onOpenItem, onOpenSettings, onDone = viewModel::markDone)
             }
         }
     }
 }
 
 @Composable
-private fun Sections(data: RevisitData, onOpenItem: (String) -> Unit, onOpenSettings: () -> Unit) {
+private fun Sections(data: RevisitData, onOpenItem: (String) -> Unit, onOpenSettings: () -> Unit, onDone: (String) -> Unit) {
     val forgottenSubtitle = if (data.forgottenCount > 0) {
         pluralStringResource(R.plurals.revisit_forgotten_subtitle, data.forgottenCount, data.forgottenCount, data.forgottenDays)
     } else null
+    val upNextSubtitle = if (data.upNextCount > data.upNext.size) stringResource(R.string.read_up_next_more, data.upNextCount - data.upNext.size) else stringResource(R.string.read_up_next_hint)
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Spacing.md), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = Spacing.xxl)) {
-        // Reminders first: they are the only section with a date the user chose.
+        // Up next: the user's own reading list.
+        section(
+            "upnext", Icons.AutoMirrored.Outlined.MenuBook, R.string.read_up_next,
+            upNextSubtitle,
+            data.upNextCount, R.string.read_up_next_empty, data.upNext.isEmpty(),
+        )
+        items(data.upNext, key = { "u-" + it.item.id }) { entry ->
+            Column {
+                LibraryItemCard(entry, false, false, false, { onOpenItem(entry.item.id) }, null, null)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    androidx.compose.material3.TextButton(onClick = { onDone(entry.item.id) }) { Text(stringResource(R.string.read_mark_done)) }
+                }
+            }
+        }
+
+        // Reminders next: they are the only section with a date the user chose.
         section("remind", Icons.Outlined.NotificationsActive, R.string.revisit_remind, null, data.reminders.size, R.string.revisit_remind_empty, data.reminders.isEmpty())
         items(data.reminders, key = { "r-" + it.reminderId }) { ReminderRow(it, onClick = { onOpenItem(it.item.id) }) }
 
@@ -173,6 +191,7 @@ private fun tintFor(key: String): Color = when (key) {
     "remind" -> AccentAmber
     "otd" -> AccentViolet
     "forgotten" -> Coral
+    "upnext" -> AccentBlue
     else -> MaterialTheme.colorScheme.primary
 }
 

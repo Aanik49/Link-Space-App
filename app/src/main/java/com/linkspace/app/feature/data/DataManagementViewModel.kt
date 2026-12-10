@@ -23,6 +23,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
 sealed interface ExportUi {
@@ -55,7 +57,10 @@ data class DataUiState(
 class DataManagementViewModel @Inject constructor(
     private val backup: BackupRepository,
     private val local: LocalDataRepository,
+    items: com.linkspace.app.data.repository.ItemRepository,
 ) : ViewModel() {
+    val trashCount: StateFlow<Int> = items.trashCount.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+
     private val _state = MutableStateFlow(DataUiState())
     val state: StateFlow<DataUiState> = _state.asStateFlow()
     private var exportJob: Job? = null

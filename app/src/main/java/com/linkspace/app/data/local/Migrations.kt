@@ -48,4 +48,12 @@ object Migrations {
             db.execSQL("CREATE INDEX IF NOT EXISTS index_saved_items_metadataStatus ON saved_items (metadataStatus)")
         }
     }
+
+    /** Reading status and the "Up next" queue. Existing items start as unread and not queued. */
+    val MIGRATION_5_6 = object : Migration(5, 6) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE saved_items ADD COLUMN readStatus TEXT NOT NULL DEFAULT 'UNREAD'")
+            db.execSQL("ALTER TABLE saved_items ADD COLUMN queuedAt INTEGER")
+        }
+    }
 }

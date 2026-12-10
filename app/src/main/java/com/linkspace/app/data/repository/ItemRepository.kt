@@ -11,6 +11,12 @@ import com.linkspace.app.data.work.ReminderScheduler
 import com.linkspace.app.data.local.dao.TagDao
 import com.linkspace.app.data.local.entity.ItemCollectionCrossRef
 import com.linkspace.app.data.local.entity.ItemTagCrossRef
+import com.linkspace.app.domain.model.ReadStatus
+import com.linkspace.app.domain.model.TrashPolicy
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import com.linkspace.app.data.local.entity.SavedItemEntity
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -83,7 +89,52 @@ class ItemRepository @Inject constructor(
         inChunks(ids) { itemDao.touch(it, nowMillis()) }
     }
 
-    /** Permanently removes the items and any files LinkSpace copied for them. */
+    private val _trashed = MutableSharedFlow<List<String>>(extraBufferCapacity = 8)
+
+    /** Ids of items just moved to the Trash by the user. The app shows an Undo message for them. */
+    val trashed = _trashed.asSharedFlow()
+
+    val trash: Flow<List<SavedItemEntity>> get() = itemDao.observeTrash()
+    val trashCount: Flow<Int> get() = itemDao.observeTrashCount()
+
+    /**
+     * Moves the items to the Trash. Nothing is removed: the rows, files, tags, collections and reminders stay,
+     * so a restore brings back exactly what was there. Cloud copies are untouched until the item is deleted for good.
+     */
+    suspend fun moveToTrash(ids: Collection<String>) {
+        val list = ids.distinct()
+        if (list.isEmpty()) return
+        inChunks(list) { itemDao.trash(it, nowMillis()) }
+        _trashed.tryEmit(list)
+    }
+
+    suspend fun restore(ids: Collection<String>) {
+        val list = ids.distinct()
+        inChunks(list) { itemDao.restore(it, nowMillis()) }
+        // Reminders that were skipped while the item was in the Trash are queued again. Overdue ones fire at once.
+        list.chunked(CHUNK).flatMap { reminderDao.openForItems(it) }.forEach { reminderScheduler.schedule(it.id, it.remindAt) }
+    }
+
+    /** Deletes everything in the Trash for good. Returns how many items went. */
+    suspend fun emptyTrash(): Int = itemDao.trashedIds().also { delete(it) }.size
+
+    /** Deletes items that have been in the Trash for [TrashPolicy.KEEP_DAYS] days. Returns how many went. */
+    suspend fun purgeExpired(now: Long = nowMillis()): Int =
+        itemDao.expiredTrashIds(TrashPolicy.cutoff(now)).also { if (it.isNotEmpty()) delete(it) }.size
+
+    /** Sets where the user is with the items. Finished items leave the Up next list. */
+    suspend fun setReadStatus(ids: Collection<String>, status: ReadStatus) = db.withTransaction {
+        inChunks(ids) { itemDao.setReadStatus(it, status) }
+        if (status == ReadStatus.DONE) inChunks(ids) { itemDao.setQueuedAt(it, null) }
+    }
+
+    /** Puts items at the end of the Up next list, or takes them off it. */
+    suspend fun setQueued(ids: Collection<String>, queued: Boolean) {
+        val at = if (queued) nowMillis() else null
+        inChunks(ids) { itemDao.setQueuedAt(it, at) }
+    }
+
+    /** Permanently removes the items and any files LinkSpace copied for them. Works on live and trashed items. */
     suspend fun delete(ids: Collection<String>) {
         val list = ids.toList()
         val paths = list.chunked(CHUNK).flatMap { itemDao.getLocalPaths(it) }

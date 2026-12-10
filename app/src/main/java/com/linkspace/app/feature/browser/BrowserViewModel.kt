@@ -152,7 +152,10 @@ class BrowserViewModel @Inject constructor(
 
     fun setFavorite(ids: Collection<String>, value: Boolean) = guarded { items.setFavorite(ids, value) }.also { clearSelection() }
     fun setArchived(ids: Collection<String>, value: Boolean) = guarded { items.setArchived(ids, value) }.also { clearSelection() }
-    fun delete(ids: Collection<String>) = guarded { items.delete(ids) }.also { clearSelection() }
+    /** Moves the items to the Trash. The app offers Undo. */
+    fun delete(ids: Collection<String>) = guarded { items.moveToTrash(ids) }.also { clearSelection() }
+    fun setReadStatus(ids: Collection<String>, status: com.linkspace.app.domain.model.ReadStatus) = guarded { items.setReadStatus(ids, status) }.also { clearSelection() }
+    fun setQueued(ids: Collection<String>, queued: Boolean) = guarded { items.setQueued(ids, queued) }.also { clearSelection() }
     fun addToCollections(ids: Collection<String>, collectionIds: Collection<String>) =
         guarded { items.addToCollections(ids, collectionIds) }.also { clearSelection() }
     fun removeFromThisCollection(ids: Collection<String>) {
