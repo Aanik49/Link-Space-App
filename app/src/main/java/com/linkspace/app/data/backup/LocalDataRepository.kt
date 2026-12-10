@@ -80,6 +80,7 @@ class LocalDataRepository @Inject constructor(
             dao.deleteItems()
             dao.deleteCollections()
             dao.deleteTags()
+            dao.deleteSmartLists()
         }
         reminderIds.forEach(scheduler::cancel)
         withContext(Dispatchers.IO) {

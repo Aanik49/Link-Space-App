@@ -42,6 +42,7 @@ fun <T> LsListScreen(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     headerAction: (@Composable () -> Unit)? = null,
+    belowHeader: (@Composable () -> Unit)? = null,
     content: @Composable (items: List<T>) -> Unit,
 ) {
     Column(modifier.fillMaxSize().padding(horizontal = Spacing.screen).padding(top = Spacing.screen)) {
@@ -49,6 +50,7 @@ fun <T> LsListScreen(
             LsScreenHeader(title = title, subtitle = subtitle, modifier = Modifier.weight(1f))
             headerAction?.invoke()
         }
+        belowHeader?.invoke()
         when (state) {
             ListUiState.Loading -> LsLoadingState()
             ListUiState.Empty -> empty()

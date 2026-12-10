@@ -609,6 +609,18 @@
     <string name="trash_cloud_note">If you are signed in, a deleted item stays in your cloud copy until it is deleted for good here.</string>
 
     <!-- Reading status -->
+    <string name="search_filter_status">Status</string>
+    <string name="search_filter_older">Older than</string>
+    <string name="older_any">Any age</string>
+    <string name="older_month">30 days</string>
+    <string name="older_quarter">90 days</string>
+    <string name="older_year">1 year</string>
+    <string name="smart_list_save">Save as list</string>
+    <string name="smart_list_name">List name</string>
+    <string name="smart_list_title">Smart lists</string>
+    <string name="smart_list_delete_title">Delete this list?</string>
+    <string name="smart_list_delete_body">Only the saved search goes. Your items stay.</string>
+    <string name="delete">Delete</string>
     <string name="read_unread">Unread</string>
     <string name="read_reading">Reading</string>
     <string name="read_done">Done</string>

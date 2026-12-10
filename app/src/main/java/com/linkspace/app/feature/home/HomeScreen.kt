@@ -1,5 +1,27 @@
 package com.linkspace.app.feature.home
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.unit.dp
+import com.linkspace.app.core.designsystem.theme.Spacing
+import com.linkspace.app.data.repository.SmartListRepository
+import com.linkspace.app.domain.library.SmartList
+import kotlinx.coroutines.launch
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Bookmarks
 import androidx.compose.material.icons.outlined.Search
@@ -32,16 +54,50 @@ import javax.inject.Inject
 private const val HOME_LIMIT = 12
 
 @HiltViewModel
-class HomeViewModel @Inject constructor(repository: LibraryRepository, preferences: UserPreferencesRepository) :
+class HomeViewModel @Inject constructor(repository: LibraryRepository, preferences: UserPreferencesRepository, private val smartLists: SmartListRepository) :
     ListStateViewModel<LibraryItem>(repository.observeLibrary(LibraryScope.Recent).map { it.take(HOME_LIMIT) }) {
     val viewMode: StateFlow<ViewMode> = preferences.preferences.map { it.viewMode }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ViewMode.GRID)
+    val lists: StateFlow<List<SmartList>> = smartLists.observe()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    fun deleteList(id: String) { viewModelScope.launch { smartLists.delete(id) } }
+}
+
+/** One tap opens the saved search; long press offers to delete it. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun SmartListRow(lists: List<SmartList>, onOpen: (String) -> Unit, onDelete: (String) -> Unit) {
+    var deleting by remember { mutableStateOf<SmartList?>(null) }
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), modifier = Modifier.padding(vertical = Spacing.sm)) {
+        items(lists, key = { it.id }) { l ->
+            // A Surface-based chip swallows long press, so the gesture sits on a wrapper.
+            Box(Modifier.combinedClickable(onClick = { onOpen(l.id) }, onLongClick = { deleting = l })) {
+                AssistChip(
+                    onClick = {},
+                    label = { Text(l.name) },
+                    leadingIcon = { Icon(Icons.Outlined.Bookmarks, null, Modifier.size(18.dp)) },
+                    modifier = Modifier.clearAndSetSemantics { contentDescription = l.name },
+                )
+            }
+        }
+    }
+    deleting?.let { l ->
+        AlertDialog(
+            onDismissRequest = { deleting = null },
+            title = { Text(stringResource(R.string.smart_list_delete_title)) },
+            text = { Text(stringResource(R.string.smart_list_delete_body)) },
+            confirmButton = { TextButton(onClick = { onDelete(l.id); deleting = null }) { Text(stringResource(R.string.delete)) } },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
 }
 
 @Composable
-fun HomeScreen(onOpenItem: (String) -> Unit, onOpenSearch: () -> Unit, modifier: Modifier = Modifier, viewModel: HomeViewModel = hiltViewModel()) {
+fun HomeScreen(onOpenItem: (String) -> Unit, onOpenSearch: () -> Unit, onOpenList: (String) -> Unit, modifier: Modifier = Modifier, viewModel: HomeViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val viewMode by viewModel.viewMode.collectAsStateWithLifecycle()
+    val lists by viewModel.lists.collectAsStateWithLifecycle()
     LsListScreen(
         title = stringResource(R.string.home_title),
         subtitle = stringResource(R.string.tagline),
@@ -53,6 +109,7 @@ fun HomeScreen(onOpenItem: (String) -> Unit, onOpenSearch: () -> Unit, modifier:
                 Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.search_open))
             }
         },
+        belowHeader = if (lists.isEmpty()) null else ({ SmartListRow(lists, onOpenList, viewModel::deleteList) }),
         empty = {
             LsEmptyState(
                 icon = Icons.Outlined.Bookmarks,

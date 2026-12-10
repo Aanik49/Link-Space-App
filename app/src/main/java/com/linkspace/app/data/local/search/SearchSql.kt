@@ -56,6 +56,14 @@ object SearchSql {
             clauses += "saved_items.createdAt >= ?"
             args += now - it * DAY_MILLIS
         }
+        f.olderThan.days?.let {
+            clauses += "saved_items.createdAt < ?"
+            args += now - it * DAY_MILLIS
+        }
+        if (f.readStatuses.isNotEmpty()) {
+            clauses += "saved_items.readStatus IN (${placeholders(f.readStatuses.size)})"
+            args.addAll(f.readStatuses.map { it.name })
+        }
         f.domain?.let {
             clauses += "saved_items.domain = ?"
             args += it.lowercase()

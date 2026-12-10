@@ -7,6 +7,9 @@ import com.linkspace.app.data.local.dao.DomainCount
 import com.linkspace.app.data.preferences.UserPreferencesRepository
 import com.linkspace.app.data.repository.LibraryRepository
 import com.linkspace.app.data.repository.SearchRepository
+import com.linkspace.app.data.repository.SmartListRepository
+import com.linkspace.app.domain.library.OlderThan
+import com.linkspace.app.domain.model.ReadStatus
 import com.linkspace.app.domain.library.ArchiveFilter
 import com.linkspace.app.domain.library.ContentFilter
 import com.linkspace.app.domain.library.DateRange
@@ -61,6 +64,7 @@ class SearchViewModel @Inject constructor(
     private val search: SearchRepository,
     library: LibraryRepository,
     private val preferences: UserPreferencesRepository,
+    private val smartLists: SmartListRepository,
 ) : ViewModel() {
     // The text survives process death. Filters and sort live as long as the screen's back-stack entry.
     private val query = handle.getStateFlow(KEY_QUERY, "")
@@ -68,6 +72,19 @@ class SearchViewModel @Inject constructor(
     private val sort = MutableStateFlow(SortOrder.RECENTLY_SAVED)
     private val limit = MutableStateFlow(SearchRequest.PAGE)
     private val retry = MutableStateFlow(0)
+
+    init {
+        // Opened from a smart list on Home: replay its saved search. A list deleted meanwhile just opens an empty search.
+        handle.get<String>(ARG_LIST)?.takeIf { it.isNotEmpty() }?.let { id ->
+            viewModelScope.launch {
+                smartLists.get(id)?.let { l ->
+                    handle[KEY_QUERY] = l.query
+                    filters.value = l.filters
+                    sort.value = l.sort
+                }
+            }
+        }
+    }
 
     private val request = combine(query.debounce(DEBOUNCE_MS), filters, sort, limit) { q, f, s, l -> SearchRequest(q, f, s, l) }
         .distinctUntilChanged()
@@ -113,6 +130,13 @@ class SearchViewModel @Inject constructor(
     fun setArchive(value: ArchiveFilter) = updateFilters { it.copy(archive = value) }
     fun setDateRange(value: DateRange) = updateFilters { it.copy(dateRange = value) }
     fun setDomain(value: String?) = updateFilters { it.copy(domain = value) }
+    fun toggleStatus(status: ReadStatus) = updateFilters { f -> f.copy(readStatuses = if (status in f.readStatuses) f.readStatuses - status else f.readStatuses + status) }
+    fun setOlderThan(value: OlderThan) = updateFilters { it.copy(olderThan = value) }
+
+    /** Saves what is on screen as a one-tap list on Home. */
+    fun saveSmartList(name: String) {
+        viewModelScope.launch { smartLists.save(name, query.value, filters.value, sort.value) }
+    }
 
     /** Grows the window by one page when the list may hold more than it shows. */
     fun loadMore() {
@@ -130,6 +154,7 @@ class SearchViewModel @Inject constructor(
     fun retry() = retry.update { it + 1 }
 
     private companion object {
+        const val ARG_LIST = "list"
         const val KEY_QUERY = "q"
         const val MAX_QUERY = 200
         const val DEBOUNCE_MS = 200L

@@ -167,7 +167,7 @@ fun LinkSpaceNavHost(
                     )
                 }
             }
-            composable(TopLevelDestination.HOME.route) { Box(tabModifier) { HomeScreen(onOpenItem = openItem, onOpenSearch = { navController.navigate(Routes.SEARCH) }) } }
+            composable(TopLevelDestination.HOME.route) { Box(tabModifier) { HomeScreen(onOpenItem = openItem, onOpenSearch = { navController.navigate(Routes.search()) }, onOpenList = { navController.navigate(Routes.search(it)) }) } }
             composable(TopLevelDestination.INBOX.route) { Box(tabModifier) { InboxScreen(onOpenItem = openItem) } }
             composable(TopLevelDestination.COLLECTIONS.route) {
                 Box(tabModifier) { CollectionsScreen(onOpenScope = { navController.navigate(Routes.browse(it)) }) }
@@ -196,7 +196,12 @@ fun LinkSpaceNavHost(
             ) {
                 ItemDetailScreen(onBack = { navController.popBackStack() }, onOpenReader = { navController.navigate(Routes.reader(it)) }, modifier = Modifier.background(MaterialTheme.colorScheme.background).navigationBarsPadding())
             }
-            composable(Routes.SEARCH, enterTransition = pushIn, popExitTransition = pushOut) {
+            composable(
+                Routes.SEARCH,
+                arguments = listOf(navArgument("list") { type = NavType.StringType; nullable = true; defaultValue = null }),
+                enterTransition = pushIn,
+                popExitTransition = pushOut,
+            ) {
                 SearchScreen(
                     onBack = { navController.popBackStack() },
                     onOpenItem = openItem,

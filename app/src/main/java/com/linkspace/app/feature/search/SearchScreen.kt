@@ -64,12 +64,18 @@ import com.linkspace.app.core.designsystem.theme.Spacing
 import com.linkspace.app.domain.library.ArchiveFilter
 import com.linkspace.app.domain.library.ContentFilter
 import com.linkspace.app.domain.library.DateRange
+import com.linkspace.app.domain.library.OlderThan
 import com.linkspace.app.domain.library.SortOrder
+import com.linkspace.app.domain.model.ReadStatus
+import com.linkspace.app.data.repository.SmartListRepository
+import androidx.compose.material.icons.outlined.BookmarkAdd
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
 import com.linkspace.app.domain.model.ViewMode
 import com.linkspace.app.feature.library.LibraryItemCollection
 import com.linkspace.app.feature.library.labelFor
 
-private enum class FilterSheet { Type, Collection, Tags, Source, Date, Archive }
+private enum class FilterSheet { Type, Collection, Tags, Source, Date, Older, Status, Archive }
 
 /** Global search: one query box, combinable filters, sort, and a result window that grows as you scroll. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -83,6 +89,7 @@ fun SearchScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     var sheet by remember { mutableStateOf<FilterSheet?>(null) }
     var sortOpen by remember { mutableStateOf(false) }
+    var saving by remember { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
     // Open ready to type, unless a query is already there (coming back to the screen).
     LaunchedEffect(Unit) { if (state.query.isEmpty()) focus.requestFocus() }
@@ -112,6 +119,9 @@ fun SearchScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f).semantics { heading() },
                 )
+                IconButton(onClick = { saving = true }, modifier = Modifier.size(Spacing.minTouchTarget)) {
+                    Icon(Icons.Outlined.BookmarkAdd, contentDescription = stringResource(R.string.smart_list_save))
+                }
                 IconButton(onClick = viewModel::toggleView, modifier = Modifier.size(Spacing.minTouchTarget)) {
                     val toList = state.viewMode == ViewMode.GRID
                     Icon(
@@ -158,6 +168,7 @@ fun SearchScreen(
         }
     }
 
+    if (saving) SaveListDialog(onSave = { viewModel.saveSmartList(it); saving = false }, onDismiss = { saving = false })
     sheet?.let { FilterSheetHost(it, state, viewModel, onDismiss = { sheet = null }) }
 }
 
@@ -177,6 +188,8 @@ private fun FilterChips(state: SearchUiState, onSheet: (FilterSheet) -> Unit, vi
         item { FilterChip(f.favoritesOnly, { viewModel.setFavoritesOnly(!f.favoritesOnly) }, { Text(stringResource(R.string.search_filter_favorites)) }, colors = lsChipColors()) }
         item { FilterChip(f.archive != ArchiveFilter.EXCLUDE, { onSheet(FilterSheet.Archive) }, { Text(stringResource(R.string.search_filter_archived)) }, colors = lsChipColors()) }
         item { FilterChip(f.dateRange != DateRange.ANY, { onSheet(FilterSheet.Date) }, { Text(stringResource(R.string.search_filter_date)) }, colors = lsChipColors()) }
+        item { FilterChip(f.readStatuses.isNotEmpty(), { onSheet(FilterSheet.Status) }, { Text(countLabel(R.string.search_filter_status, f.readStatuses.size)) }, colors = lsChipColors()) }
+        item { FilterChip(f.olderThan != OlderThan.ANY, { onSheet(FilterSheet.Older) }, { Text(stringResource(R.string.search_filter_older)) }, colors = lsChipColors()) }
         item { FilterChip(f.domain != null, { onSheet(FilterSheet.Source) }, { Text(f.domain ?: stringResource(R.string.search_filter_source)) }, colors = lsChipColors()) }
     }
 }
@@ -242,6 +255,8 @@ private fun FilterSheetHost(kind: FilterSheet, state: SearchUiState, vm: SearchV
                 FilterSheet.Tags -> R.string.search_filter_tags
                 FilterSheet.Source -> R.string.search_filter_source
                 FilterSheet.Date -> R.string.search_filter_date
+                FilterSheet.Older -> R.string.search_filter_older
+                FilterSheet.Status -> R.string.search_filter_status
                 FilterSheet.Archive -> R.string.search_filter_archived
             }
             Text(stringResource(title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
@@ -269,6 +284,14 @@ private fun FilterSheetHost(kind: FilterSheet, state: SearchUiState, vm: SearchV
                 }
                 FilterSheet.Date -> DateRange.entries.forEach { r ->
                     RadioRow(stringResource(labelFor(r)), f.dateRange == r) { vm.setDateRange(r) }
+                }
+                FilterSheet.Older -> OlderThan.entries.forEach { o ->
+                    RadioRow(stringResource(labelFor(o)), f.olderThan == o) { vm.setOlderThan(o) }
+                }
+                FilterSheet.Status -> FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                    ReadStatus.entries.forEach { s ->
+                        FilterChip(s in f.readStatuses, { vm.toggleStatus(s) }, { Text(stringResource(labelFor(s))) }, colors = lsChipColors())
+                    }
                 }
                 FilterSheet.Archive -> ArchiveFilter.entries.forEach { a ->
                     RadioRow(stringResource(labelFor(a)), f.archive == a) { vm.setArchive(a) }
@@ -303,4 +326,36 @@ private fun labelFor(a: ArchiveFilter): Int = when (a) {
     ArchiveFilter.EXCLUDE -> R.string.archive_hide
     ArchiveFilter.INCLUDE -> R.string.archive_include
     ArchiveFilter.ONLY -> R.string.archive_only
+}
+
+private fun labelFor(o: OlderThan): Int = when (o) {
+    OlderThan.ANY -> R.string.older_any
+    OlderThan.MONTH -> R.string.older_month
+    OlderThan.QUARTER -> R.string.older_quarter
+    OlderThan.YEAR -> R.string.older_year
+}
+
+private fun labelFor(s: ReadStatus): Int = when (s) {
+    ReadStatus.UNREAD -> R.string.read_unread
+    ReadStatus.READING -> R.string.read_reading
+    ReadStatus.DONE -> R.string.read_done
+}
+
+@Composable
+private fun SaveListDialog(onSave: (String) -> Unit, onDismiss: () -> Unit) {
+    var name by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.smart_list_save)) },
+        text = {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it.take(SmartListRepository.MAX_NAME) },
+                label = { Text(stringResource(R.string.smart_list_name)) },
+                singleLine = true,
+            )
+        },
+        confirmButton = { TextButton(onClick = { onSave(name) }, enabled = name.isNotBlank()) { Text(stringResource(R.string.save)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
 }

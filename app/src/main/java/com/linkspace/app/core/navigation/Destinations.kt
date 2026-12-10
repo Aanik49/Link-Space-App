@@ -19,7 +19,7 @@ object Routes {
     const val ONBOARDING = "onboarding"
     const val BROWSE = "browse/{scope}"
     const val ITEM = "item/{id}"
-    const val SEARCH = "search"
+    const val SEARCH = "search?list={list}"
     const val SETTINGS = "settings"
     const val DATA = "data"
     const val PRIVACY = "privacy"
@@ -27,6 +27,7 @@ object Routes {
     const val READER = "reader/{id}"
 
     fun browse(scope: com.linkspace.app.domain.model.LibraryScope) = "browse/${android.net.Uri.encode(scope.key)}"
+    fun search(listId: String? = null) = if (listId == null) "search" else "search?list=$listId"
     fun item(id: String) = "item/$id"
     fun reader(id: String) = "reader/$id"
 }

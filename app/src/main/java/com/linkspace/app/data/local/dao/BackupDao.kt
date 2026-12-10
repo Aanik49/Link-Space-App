@@ -115,4 +115,6 @@ interface BackupDao {
     @Query("DELETE FROM saved_items") suspend fun deleteItems()
     @Query("DELETE FROM collections") suspend fun deleteCollections()
     @Query("DELETE FROM tags") suspend fun deleteTags()
+    /** Saved filters point at collections and tags that are gone after the wipe. */
+    @Query("DELETE FROM smart_lists") suspend fun deleteSmartLists()
 }

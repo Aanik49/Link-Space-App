@@ -56,4 +56,14 @@ object Migrations {
             db.execSQL("ALTER TABLE saved_items ADD COLUMN queuedAt INTEGER")
         }
     }
+
+    /** Saved searches ("smart lists"). Local only. */
+    val MIGRATION_6_7 = object : Migration(6, 7) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS smart_lists (id TEXT NOT NULL, name TEXT NOT NULL, criteria TEXT NOT NULL, " +
+                    "createdAt INTEGER NOT NULL, PRIMARY KEY(id))",
+            )
+        }
+    }
 }

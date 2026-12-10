@@ -23,7 +23,7 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): LinkSpaceDatabase =
-        Room.databaseBuilder(context, LinkSpaceDatabase::class.java, LinkSpaceDatabase.NAME).addMigrations(Migrations.MIGRATION_1_2, Migrations.MIGRATION_2_3, Migrations.MIGRATION_3_4, Migrations.MIGRATION_4_5, Migrations.MIGRATION_5_6)
+        Room.databaseBuilder(context, LinkSpaceDatabase::class.java, LinkSpaceDatabase.NAME).addMigrations(Migrations.MIGRATION_1_2, Migrations.MIGRATION_2_3, Migrations.MIGRATION_3_4, Migrations.MIGRATION_4_5, Migrations.MIGRATION_5_6, Migrations.MIGRATION_6_7)
             .addCallback(SyncSchema.callback).build()
 
     @Provides fun provideSavedItemDao(db: LinkSpaceDatabase): SavedItemDao = db.savedItemDao()
@@ -31,5 +31,6 @@ object DatabaseModule {
     @Provides fun provideTagDao(db: LinkSpaceDatabase): TagDao = db.tagDao()
     @Provides fun provideReminderDao(db: LinkSpaceDatabase): ReminderDao = db.reminderDao()
     @Provides fun provideSyncDao(db: LinkSpaceDatabase): SyncDao = db.syncDao()
+    @Provides fun provideSmartListDao(db: LinkSpaceDatabase): com.linkspace.app.data.local.dao.SmartListDao = db.smartListDao()
     @Provides fun provideBackupDao(db: LinkSpaceDatabase): com.linkspace.app.data.local.dao.BackupDao = db.backupDao()
 }
