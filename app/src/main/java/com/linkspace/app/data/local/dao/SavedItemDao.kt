@@ -83,6 +83,28 @@ interface SavedItemDao {
     @Query("SELECT * FROM saved_items WHERE deletedAt IS NULL AND isArchived = 0 AND isInbox = 1 ORDER BY createdAt DESC")
     fun observeInbox(): Flow<List<SavedItemEntity>>
 
+    /** Live items whose link matches another live item. Oldest first inside a link, so the first row is the natural keeper. */
+    @Query(
+        """
+        SELECT * FROM saved_items WHERE deletedAt IS NULL AND normalizedUrl IN (
+            SELECT normalizedUrl FROM saved_items WHERE deletedAt IS NULL AND normalizedUrl IS NOT NULL GROUP BY normalizedUrl HAVING COUNT(*) > 1
+        ) ORDER BY normalizedUrl, createdAt, id
+        """,
+    )
+    fun observeDuplicateRows(): Flow<List<SavedItemEntity>>
+
+    @Query("SELECT COUNT(*) FROM (SELECT 1 FROM saved_items WHERE deletedAt IS NULL AND normalizedUrl IS NOT NULL GROUP BY normalizedUrl HAVING COUNT(*) > 1)")
+    fun observeDuplicateGroupCount(): Flow<Int>
+
+    @Query("INSERT OR IGNORE INTO item_collection (itemId, collectionId, addedAt) SELECT :keepId, collectionId, addedAt FROM item_collection WHERE itemId IN (:otherIds)")
+    suspend fun copyCollections(keepId: String, otherIds: List<String>)
+
+    @Query("INSERT OR IGNORE INTO item_tag (itemId, tagId) SELECT :keepId, tagId FROM item_tag WHERE itemId IN (:otherIds)")
+    suspend fun copyTags(keepId: String, otherIds: List<String>)
+
+    @Query("UPDATE saved_items SET isFavorite = 1, updatedAt = :now WHERE id = :keepId AND isFavorite = 0 AND EXISTS (SELECT 1 FROM saved_items WHERE id IN (:otherIds) AND isFavorite = 1)")
+    suspend fun inheritFavorite(keepId: String, otherIds: List<String>, now: Long)
+
     @Query("SELECT * FROM saved_items WHERE normalizedUrl = :key AND deletedAt IS NULL LIMIT 1")
     suspend fun findByNormalizedUrl(key: String): SavedItemEntity?
 

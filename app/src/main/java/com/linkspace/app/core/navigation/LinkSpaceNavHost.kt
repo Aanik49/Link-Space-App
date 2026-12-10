@@ -57,6 +57,7 @@ import com.linkspace.app.feature.data.PrivacyPolicyScreen
 import com.linkspace.app.feature.detail.ItemDetailScreen
 import com.linkspace.app.feature.library.titleFor
 import com.linkspace.app.feature.collections.CollectionsScreen
+import com.linkspace.app.feature.duplicates.DuplicatesScreen
 import com.linkspace.app.feature.home.HomeScreen
 import com.linkspace.app.feature.inbox.InboxScreen
 import com.linkspace.app.feature.onboarding.OnboardingScreen
@@ -221,8 +222,12 @@ fun LinkSpaceNavHost(
                     onBack = { navController.popBackStack() },
                     onOpenPrivacy = { navController.navigate(Routes.PRIVACY) },
                     onOpenTrash = { navController.navigate(Routes.TRASH) },
+                    onOpenDuplicates = { navController.navigate(Routes.DUPLICATES) },
                     modifier = Modifier.background(MaterialTheme.colorScheme.background).navigationBarsPadding(),
                 )
+            }
+            composable(Routes.DUPLICATES, enterTransition = pushIn, popExitTransition = pushOut) {
+                DuplicatesScreen(onBack = { navController.popBackStack() }, modifier = Modifier.background(MaterialTheme.colorScheme.background).navigationBarsPadding())
             }
             composable(Routes.TRASH, enterTransition = pushIn, popExitTransition = pushOut) {
                 TrashScreen(onBack = { navController.popBackStack() }, modifier = Modifier.background(MaterialTheme.colorScheme.background).navigationBarsPadding())

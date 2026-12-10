@@ -639,4 +639,22 @@
     <string name="read_text_smaller">Smaller text</string>
     <string name="read_no_text">This item has no text to read.</string>
     <string name="read_local_note">Reading status stays on this phone. It is not backed up to the cloud.</string>
+    <string name="dup_title">Duplicates</string>
+    <string name="dup_row_title">Find duplicates</string>
+    <string name="dup_row_none">No item is saved twice.</string>
+    <plurals name="dup_row_count">
+        <item quantity="one">%1$d link is saved more than once.</item>
+        <item quantity="other">%1$d links are saved more than once.</item>
+    </plurals>
+    <string name="dup_empty_title">No duplicates</string>
+    <string name="dup_empty_body">Every link in your library is saved once.</string>
+    <string name="dup_intro">These links are saved more than once. Pick the one to keep. The others go to the Trash, and the one you keep gets their collections, tags and favorite mark.</string>
+    <string name="dup_keep_hint">Keep:</string>
+    <string name="dup_saved">Saved %1$s</string>
+    <string name="dup_favorite">Favorite</string>
+    <string name="dup_archived">Archived</string>
+    <plurals name="dup_merge">
+        <item quantity="one">Merge, move %1$d to Trash</item>
+        <item quantity="other">Merge, move %1$d to Trash</item>
+    </plurals>
 </resources>

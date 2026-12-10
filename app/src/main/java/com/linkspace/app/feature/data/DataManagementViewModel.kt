@@ -58,7 +58,10 @@ class DataManagementViewModel @Inject constructor(
     private val backup: BackupRepository,
     private val local: LocalDataRepository,
     items: com.linkspace.app.data.repository.ItemRepository,
+    duplicates: com.linkspace.app.data.repository.DuplicateRepository,
 ) : ViewModel() {
+    val duplicateCount: StateFlow<Int> = duplicates.observeGroupCount().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+
     val trashCount: StateFlow<Int> = items.trashCount.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
     private val _state = MutableStateFlow(DataUiState())

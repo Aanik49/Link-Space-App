@@ -23,6 +23,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.CleaningServices
 import androidx.compose.material.icons.outlined.DeleteForever
+import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileUpload
@@ -48,6 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -90,6 +92,7 @@ fun DataManagementScreen(
     onBack: () -> Unit,
     onOpenPrivacy: () -> Unit,
     onOpenTrash: () -> Unit,
+    onOpenDuplicates: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: DataManagementViewModel = hiltViewModel(),
     accountViewModel: AccountViewModel = hiltViewModel(),
@@ -137,6 +140,16 @@ fun DataManagementScreen(
                 SettingRow(
                     Icons.Outlined.FileDownload, stringResource(R.string.data_import), subtitle = stringResource(R.string.data_import_body),
                     tint = AccentViolet, onClick = { pickBackup.launch(arrayOf("application/json", "text/plain", "text/*", "application/octet-stream")) },
+                )
+            }
+
+            val duplicateCount by viewModel.duplicateCount.collectAsStateWithLifecycle()
+            SectionLabel(stringResource(R.string.dup_title))
+            SettingGroup {
+                SettingRow(
+                    Icons.Outlined.ContentCopy, stringResource(R.string.dup_row_title),
+                    subtitle = if (duplicateCount == 0) stringResource(R.string.dup_row_none) else pluralStringResource(R.plurals.dup_row_count, duplicateCount, duplicateCount),
+                    tint = AccentViolet, onClick = onOpenDuplicates,
                 )
             }
 
