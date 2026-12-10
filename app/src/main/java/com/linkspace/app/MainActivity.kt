@@ -52,8 +52,9 @@ class MainActivity : ComponentActivity() {
         // Hand-off: the icon eases out (fade and a small zoom) while the app fades in under it.
         splash.setOnExitAnimationListener { provider ->
             val view = provider.view
-            val icon = provider.iconView
-            icon.animate().scaleX(1.18f).scaleY(1.18f).alpha(0f).setDuration(280).setInterpolator(AccelerateDecelerateInterpolator()).start()
+            // Launches from a widget or shortcut come with no splash icon, and iconView then throws.
+            runCatching { provider.iconView }.getOrNull()
+                ?.animate()?.scaleX(1.18f)?.scaleY(1.18f)?.alpha(0f)?.setDuration(280)?.setInterpolator(AccelerateDecelerateInterpolator())?.start()
             view.animate().alpha(0f).setDuration(380).setStartDelay(60).setInterpolator(AccelerateDecelerateInterpolator())
                 .withEndAction { provider.remove() }.start()
         }
