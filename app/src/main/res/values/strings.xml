@@ -657,4 +657,9 @@
         <item quantity="one">Merge, move %1$d to Trash</item>
         <item quantity="other">Merge, move %1$d to Trash</item>
     </plurals>
+    <string name="widget_label">Link Space quick actions</string>
+    <string name="widget_description">Save a link, search or revisit in one tap.</string>
+    <string name="widget_save">Save</string>
+    <string name="widget_search">Search</string>
+    <string name="widget_revisit">Revisit</string>
 </resources>

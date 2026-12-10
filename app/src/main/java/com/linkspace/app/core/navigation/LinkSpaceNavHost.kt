@@ -59,6 +59,7 @@ import com.linkspace.app.feature.library.titleFor
 import com.linkspace.app.feature.collections.CollectionsScreen
 import com.linkspace.app.feature.duplicates.DuplicatesScreen
 import com.linkspace.app.feature.home.HomeScreen
+import com.linkspace.app.widget.QuickAction
 import com.linkspace.app.feature.inbox.InboxScreen
 import com.linkspace.app.feature.onboarding.OnboardingScreen
 import com.linkspace.app.feature.profile.ProfileScreen
@@ -75,6 +76,8 @@ fun LinkSpaceNavHost(
     startRoute: String,
     pendingItemId: String? = null,
     onPendingItemHandled: () -> Unit = {},
+    pendingAction: QuickAction? = null,
+    onPendingActionHandled: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val navController = rememberNavController()
@@ -90,6 +93,20 @@ fun LinkSpaceNavHost(
         if (pendingItemId != null) {
             if (startRoute != Routes.ONBOARDING) openItem(pendingItemId)
             onPendingItemHandled()
+        }
+    }
+    // A tap on a home-screen widget button. Ignored during onboarding.
+    androidx.compose.runtime.LaunchedEffect(pendingAction) {
+        if (pendingAction != null) {
+            if (startRoute != Routes.ONBOARDING) when (pendingAction) {
+                QuickAction.SAVE -> { addKey++; adding = true }
+                QuickAction.SEARCH -> navController.navigate(Routes.search())
+                QuickAction.REVISIT -> navController.navigate(TopLevelDestination.REVISIT.route) {
+                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                    launchSingleTop = true
+                }
+            }
+            onPendingActionHandled()
         }
     }
     // Fixed height of the tab bar, so tab screens keep one bottom padding whether or not the bar is showing.

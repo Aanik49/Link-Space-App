@@ -30,16 +30,19 @@ import com.linkspace.app.core.navigation.TopLevelDestination
 import com.linkspace.app.data.notify.AndroidNotifier
 import com.linkspace.app.domain.model.ThemeMode
 import com.linkspace.app.feature.profile.MergeDecisionDialog
+import com.linkspace.app.widget.QuickAction
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     private val viewModel: MainViewModel by viewModels()
     private var pendingItemId by mutableStateOf<String?>(null)
+    private var pendingAction by mutableStateOf<QuickAction?>(null)
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         pendingItemId = intent.getStringExtra(AndroidNotifier.EXTRA_ITEM_ID)
+        pendingAction = QuickAction.fromIntent(intent)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -56,7 +59,10 @@ class MainActivity : ComponentActivity() {
         }
         super.onCreate(savedInstanceState)
         // After a restore the intent is the old one, and its item was already opened.
-        if (savedInstanceState == null) pendingItemId = intent.getStringExtra(AndroidNotifier.EXTRA_ITEM_ID)
+        if (savedInstanceState == null) {
+            pendingItemId = intent.getStringExtra(AndroidNotifier.EXTRA_ITEM_ID)
+            pendingAction = QuickAction.fromIntent(intent)
+        }
         setContent {
             val prefs by viewModel.preferences.collectAsStateWithLifecycle()
             val themeMode = prefs?.themeMode ?: ThemeMode.DARK
@@ -83,7 +89,10 @@ class MainActivity : ComponentActivity() {
                     LaunchedEffect(Unit) { shown = true }
                     val fade by animateFloatAsState(if (shown) 1f else 0f, tween(420), label = "appFadeIn")
                     Box(Modifier.graphicsLayer { alpha = fade }) {
-                        LinkSpaceNavHost(startRoute = startRoute, pendingItemId = pendingItemId, onPendingItemHandled = { pendingItemId = null })
+                        LinkSpaceNavHost(
+                            startRoute = startRoute, pendingItemId = pendingItemId, onPendingItemHandled = { pendingItemId = null },
+                            pendingAction = pendingAction, onPendingActionHandled = { pendingAction = null },
+                        )
                     }
                     MergeDecisionDialog()
                 }
